@@ -132,7 +132,7 @@ cafe/
   docker-compose.yml  .env.example  .gitattributes
   gateway/nginx.conf
   frontend/            (React + Vite)
-  services/menu/  services/order/
+  backend/menu/  backend/order/
   db/init/01-schema.sql  02-seed-menu.sql
 ```
 - `db/init/*.sql` dipasang ke `docker-entrypoint-initdb.d`: membuat `db_menu`, `db_order`, kedua user dengan GRANT terbatas, tabel, dan contoh menu. Skrip hanya berjalan saat volume baru dibuat; jika skema berubah saat dev, hapus volume (`docker compose down -v`).

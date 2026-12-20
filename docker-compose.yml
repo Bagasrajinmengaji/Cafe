@@ -39,7 +39,7 @@ services:
 
   menu-service:
     build:
-      context: ./services/menu
+      context: ./backend/menu
     restart: unless-stopped
     expose:
       - "3001"
@@ -72,7 +72,7 @@ services:
 
   order-service:
     build:
-      context: ./services/order
+      context: ./backend/order
     restart: unless-stopped
     expose:
       - "3002"
