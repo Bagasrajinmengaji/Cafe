@@ -1,0 +1,144 @@
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  mariadb:
+    image: mariadb:11.4
+    restart: unless-stopped
+    command:
+      - --innodb-buffer-pool-size=256M
+      - --max-connections=100
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    environment:
+      TZ: ${TZ:-Asia/Jakarta}
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD}
+      MENU_DB_NAME: ${MENU_DB_NAME:-db_menu}
+      MENU_DB_USER: ${MENU_DB_USER:-menu_user}
+      MENU_DB_PASSWORD: ${MENU_DB_PASSWORD}
+      ORDER_DB_NAME: ${ORDER_DB_NAME:-db_order}
+      ORDER_DB_USER: ${ORDER_DB_USER:-order_user}
+      ORDER_DB_PASSWORD: ${ORDER_DB_PASSWORD}
+    volumes:
+      - mariadb_data:/var/lib/mysql
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+    logging: *default-logging
+
+  menu-service:
+    build:
+      context: ./services/menu
+    restart: unless-stopped
+    expose:
+      - "3001"
+    environment:
+      TZ: ${TZ:-Asia/Jakarta}
+      PORT: "3001"
+      DB_HOST: mariadb
+      DB_PORT: "3306"
+      DB_NAME: ${MENU_DB_NAME:-db_menu}
+      DB_USER: ${MENU_DB_USER:-menu_user}
+      DB_PASSWORD: ${MENU_DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+      UPLOAD_DIR: /uploads
+    volumes:
+      - uploads_data:/uploads
+    depends_on:
+      mariadb:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+    logging: *default-logging
+
+  order-service:
+    build:
+      context: ./services/order
+    restart: unless-stopped
+    expose:
+      - "3002"
+    environment:
+      TZ: ${TZ:-Asia/Jakarta}
+      PORT: "3002"
+      DB_HOST: mariadb
+      DB_PORT: "3306"
+      DB_NAME: ${ORDER_DB_NAME:-db_order}
+      DB_USER: ${ORDER_DB_USER:-order_user}
+      DB_PASSWORD: ${ORDER_DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      TABLE_COUNT: ${TABLE_COUNT:-20}
+      MENU_SERVICE_URL: http://menu-service:3001
+      MIDTRANS_IS_PRODUCTION: ${MIDTRANS_IS_PRODUCTION:-false}
+      MIDTRANS_SERVER_KEY: ${MIDTRANS_SERVER_KEY:-}
+    depends_on:
+      mariadb:
+        condition: service_healthy
+      menu-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3002/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+    logging: *default-logging
+
+  gateway:
+    build:
+      context: .
+      dockerfile: gateway/Dockerfile
+      args:
+        VITE_MIDTRANS_CLIENT_KEY: ${VITE_MIDTRANS_CLIENT_KEY:-}
+        VITE_MIDTRANS_IS_PRODUCTION: ${MIDTRANS_IS_PRODUCTION:-false}
+        VITE_TABLE_COUNT: ${TABLE_COUNT:-20}
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT:-8080}:80"
+    environment:
+      TZ: ${TZ:-Asia/Jakarta}
+    volumes:
+      - uploads_data:/uploads:ro
+    depends_on:
+      menu-service:
+        condition: service_healthy
+      order-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:80/nginx-health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+    logging: *default-logging
+
+volumes:
+  mariadb_data:
+  uploads_data:
