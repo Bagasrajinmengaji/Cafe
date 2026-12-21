@@ -6,6 +6,10 @@ CREATE DATABASE IF NOT EXISTS db_order
   CHARACTER SET utf8mb4
   COLLATE utf8mb4_unicode_ci;
 
+CREATE DATABASE IF NOT EXISTS db_admin
+  CHARACTER SET utf8mb4
+  COLLATE utf8mb4_unicode_ci;
+
 USE db_menu;
 
 CREATE TABLE IF NOT EXISTS menus (
@@ -21,7 +25,7 @@ CREATE TABLE IF NOT EXISTS menus (
   INDEX idx_menus_active (deleted_at, category)
 ) ENGINE=InnoDB;
 
-USE db_order;
+USE db_admin;
 
 CREATE TABLE IF NOT EXISTS admins (
   id INT AUTO_INCREMENT PRIMARY KEY,
@@ -29,6 +33,8 @@ CREATE TABLE IF NOT EXISTS admins (
   password_hash VARCHAR(255) NOT NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
+
+USE db_order;
 
 CREATE TABLE IF NOT EXISTS orders (
   id INT AUTO_INCREMENT PRIMARY KEY,

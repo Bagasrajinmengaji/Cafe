@@ -1,4 +1,3 @@
-import bcrypt from 'bcryptjs';
 import express from 'express';
 import jwt from 'jsonwebtoken';
 import mysql from 'mysql2/promise';
@@ -13,7 +12,6 @@ import {
   validateStatusTransition,
   verifyMidtransSignature,
 } from './logic.js';
-import { seedAdminAccount } from './seed-admin.js';
 
 const PORT = Number(process.env.PORT || 3002);
 const JWT_SECRET = process.env.JWT_SECRET;
@@ -88,11 +86,6 @@ const createOrderSchema = z.object({
 
 const updateItemsSchema = z.object({
   items: z.array(orderItemSchema).min(1, 'Pesanan harus berisi minimal 1 menu.').max(50),
-});
-
-const loginSchema = z.object({
-  username: z.string().trim().min(1, 'Username wajib diisi.').max(50),
-  password: z.string().min(1, 'Password wajib diisi.').max(128),
 });
 
 const statusUpdateSchema = z.object({
@@ -272,58 +265,6 @@ app.get('/health', async (_req, res) => {
   } catch {
     return sendError(res, 503, 'DB_UNAVAILABLE', 'Database pesanan belum siap.');
   }
-});
-
-app.post('/api/orders/auth/login', async (req, res, next) => {
-  try {
-    const parsed = loginSchema.safeParse(req.body);
-    if (!parsed.success) {
-      return sendError(res, 400, 'VALIDATION_ERROR', parsed.error.issues[0].message);
-    }
-    const { username, password } = parsed.data;
-    const [rows] = await pool.execute(
-      'SELECT id, username, password_hash FROM admins WHERE username = ?',
-      [username]
-    );
-    if (rows.length === 0) {
-      return sendError(res, 401, 'INVALID_CREDENTIALS', 'Username atau password salah.');
-    }
-    const admin = rows[0];
-    const valid = await bcrypt.compare(password, admin.password_hash);
-    if (!valid) {
-      return sendError(res, 401, 'INVALID_CREDENTIALS', 'Username atau password salah.');
-    }
-
-    const token = jwt.sign({ sub: admin.id, username: admin.username }, JWT_SECRET, {
-      expiresIn: '12h',
-    });
-
-    res.cookie('token', token, {
-      httpOnly: true,
-      sameSite: 'lax',
-      secure: false,
-      path: '/',
-      maxAge: 12 * 60 * 60 * 1000,
-    });
-
-    return res.json({ username: admin.username });
-  } catch (err) {
-    return next(err);
-  }
-});
-
-app.post('/api/orders/auth/logout', (_req, res) => {
-  res.clearCookie('token', {
-    httpOnly: true,
-    sameSite: 'lax',
-    secure: false,
-    path: '/',
-  });
-  return res.json({ ok: true });
-});
-
-app.get('/api/orders/auth/me', requireStaff, (req, res) => {
-  return res.json({ username: req.staff.username });
 });
 
 app.post('/api/orders/midtrans-webhook', async (req, res, next) => {
@@ -769,19 +710,6 @@ app.use((err, _req, res, _next) => {
 });
 
 async function bootstrap() {
-  try {
-    const created = await seedAdminAccount(
-      pool,
-      process.env.ADMIN_USERNAME?.trim(),
-      process.env.ADMIN_PASSWORD,
-      { overwritePassword: false }
-    );
-    if (created) {
-      console.log(`Akun staf awal '${process.env.ADMIN_USERNAME}' otomatis disiapkan.`);
-    }
-  } catch (err) {
-    console.error('[seed-init]', err.message);
-  }
   await expireStaleOrders();
   setInterval(expireStaleOrders, 60_000).unref();
 

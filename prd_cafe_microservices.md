@@ -6,7 +6,7 @@
 ---
 
 ## 1. Ringkasan Produk
-Aplikasi web berbasis QR Code yang memungkinkan pelanggan kafe memesan menu, menambahkan catatan kustomisasi per item, dan menyelesaikan pembayaran langsung dari ponsel, baik online (QRIS, E-Wallet, Virtual Account Bank) maupun tunai di kasir dengan menyebutkan nomor meja. Sistem dibangun dengan arsitektur **Pragmatic Microservices** (2 backend service + 1 API Gateway + 1 container MariaDB dengan isolasi logis) agar memenuhi standar microservices dan tetap ringan. VPS (Ubuntu, 8 GB RAM) lebih dari cukup, sehingga limit memori dibuat longgar sebagai pengaman, bukan penghematan ketat.
+Aplikasi web berbasis QR Code yang memungkinkan pelanggan kafe memesan menu, menambahkan catatan kustomisasi per item, dan menyelesaikan pembayaran langsung dari ponsel, baik online (QRIS, E-Wallet, Virtual Account Bank) maupun tunai di kasir dengan menyebutkan nomor meja. Sistem dibangun dengan arsitektur **Pragmatic Microservices** (3 backend service + 1 API Gateway + 1 container MariaDB dengan isolasi logis) agar memenuhi standar microservices dan tetap ringan. VPS (Ubuntu, 8 GB RAM) lebih dari cukup, sehingga limit memori dibuat longgar sebagai pengaman, bukan penghematan ketat.
 
 **Strategi Pengerjaan:** Fokus bangun aplikasi web dulu dan jalankan lokal via Docker Compose (`docker compose up`). Konfigurasi VPS (Docker, firewall, deploy) dikerjakan setelah web berjalan, lihat Bagian 7.
 
@@ -16,11 +16,12 @@ Aplikasi web berbasis QR Code yang memungkinkan pelanggan kafe memesan menu, men
 
 | Komponen | Teknologi | Port Internal | Tanggung Jawab |
 | :--- | :--- | :--- | :--- |
-| **API Gateway & Web Server** | Nginx | `80` (di-map ke `${APP_PORT:-8080}`) | Menyajikan static build React (SPA), reverse proxy `/api/menus` & `/api/orders`, memblokir `/internal/*` dari publik. |
-| **Frontend** | React (Vite) + Tailwind CSS | Static | UI Pelanggan (mobile-first) dan Dashboard Staf. Arah visual, palet, huruf, dan layar mengikuti [DESIGN.md](DESIGN.md) (nama kafe: **Cafenan 23**). |
-| **Menu Service** | Express.js (Node.js 20+) | `3001` | CRUD katalog menu, kategori, status ketersediaan, serta endpoint internal validasi harga batch. |
-| **Order Service** | Express.js (Node.js 20+) | `3002` | Pembuatan pesanan, kalkulasi total di backend, catatan kustom, integrasi Midtrans Snap + Active Sync, status dapur, dan autentikasi admin. |
-| **Database** | MariaDB 11.4 (1 Container) | `3306` (tidak di-publish ke host) | Menampung 2 database terpisah (`db_menu` dan `db_order`) dengan 2 user MariaDB berbeda (nol SQL `JOIN` lintas database). |
+| **API Gateway & Web Server** | Nginx | `80` (di-map ke `${APP_PORT:-8080}`) | Menyajikan static build React pelanggan (SPA), reverse proxy `/api/menus`, `/api/orders`, `/api/admin`, serta `/admin`, dan memblokir `/internal/*` dari publik. |
+| **Frontend (Pelanggan)** | React (Vite) + Tailwind CSS | Static | Murni UI Pelanggan (mobile-first), tanpa kode admin. Arah visual mengikuti [DESIGN.md](DESIGN.md) (nama kafe: **Cafenan 23**). |
+| **Menu Service** | Express.js (Node.js 20+) | `3001` | CRUD katalog menu, kategori, status ketersediaan, upload foto WebP, serta endpoint internal validasi harga batch. |
+| **Order Service** | Express.js (Node.js 20+) | `3002` | Pembuatan pesanan, kalkulasi total di backend, catatan kustom, integrasi Midtrans Snap + Active Sync, dan status dapur. |
+| **Admin Service** | Express.js (Node.js 20+) | `3003` | Autentikasi staf (`db_admin`), skrip seed akun staf, serta menyajikan panel operasional `/admin` langsung dari backend. |
+| **Database** | MariaDB 11.4 (1 Container) | `3306` (tidak di-publish ke host) | Menampung 3 database terpisah (`db_menu`, `db_order`, dan `db_admin`) dengan 3 user MariaDB berbeda (nol SQL `JOIN` lintas database). |
 
 ---
 
@@ -64,11 +65,13 @@ Aplikasi web berbasis QR Code yang memungkinkan pelanggan kafe memesan menu, men
   - `deleted_at` TIMESTAMP NULL (soft delete)
   - `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 
-### Database 2: `db_order` (User: `order_user`)
+### Database 2: `db_admin` (User: `admin_user`)
 - **`admins`**:
   - `id` INT AUTO_INCREMENT PRIMARY KEY
   - `username` VARCHAR(50) UNIQUE NOT NULL
   - `password_hash` VARCHAR(255) NOT NULL
+
+### Database 3: `db_order` (User: `order_user`)
 - **`orders`**:
   - `id` INT AUTO_INCREMENT PRIMARY KEY
   - `order_code` VARCHAR(40) UNIQUE NOT NULL (format acak, mis. `CAFE-YYMMDD-<8 hex>`, tidak berurutan karena endpoint detail bersifat publik)
@@ -104,13 +107,18 @@ Aplikasi web berbasis QR Code yang memungkinkan pelanggan kafe memesan menu, men
 - `POST /api/menus/:id/image` — Upload foto menu (JWT staf, `multipart/form-data`, field `image`). Validasi: tipe JPG/PNG/WebP diperiksa dari isi file (bukan hanya ekstensi), maks 2 MB. File disimpan dengan nama acak di volume `uploads`, **dikonversi ke WebP dan dikecilkan** (sisi terpanjang maks 800 px, kualitas 80, memakai `sharp`), `image_url` diisi `/uploads/<nama>.webp`, dan file lama hasil upload dihapus. Respons berisi `image_url` baru.
 - `POST /internal/menus/batch` — **Internal only** (diblokir Nginx). Menerima `{ ids: [1, 2] }`, mengembalikan detail harga & ketersediaan asli dari `db_menu`.
 
+### Admin Service (`:3003`)
+- `GET /health` — Health check container.
+- `GET /admin` — Panel operasional staf (kasir, dapur, kelola menu) yang disajikan langsung dari backend.
+- `POST /api/admin/auth/login` — Login staf (set `HttpOnly` JWT cookie).
+- `POST /api/admin/auth/logout` — Hapus cookie JWT.
+- `GET /api/admin/auth/me` — Cek sesi login staf aktif.
+
 ### Order Service (`:3002`)
 - `GET /health` — Health check container.
-- `POST /api/orders/auth/login` — Login admin (set `HttpOnly` JWT cookie).
 - `POST /api/orders` — Buat pesanan baru (validasi harga ke `menu-service` dengan timeout 3 detik + generate `snap_token` Midtrans).
 - `GET /api/orders/:order_code` — Ambil detail & status pesanan (publik).
 - `POST /api/orders/:order_code/sync-payment` — Verifikasi status bayar langsung ke Midtrans Core API.
-- `POST /api/orders/auth/logout` — Hapus cookie JWT.
 - `POST /api/orders/midtrans-webhook` — Endpoint webhook (verifikasi SHA-512 signature). **Opsional/fase akhir**: Midtrans umumnya butuh HTTPS publik, jadi jalur utama tetap `sync-payment`.
 - `GET /api/orders` — Daftar semua pesanan (JWT staf).
 - `PATCH /api/orders/:order_code/status` — Update `order_status` (JWT staf).
@@ -132,11 +140,11 @@ cafe/
   docker-compose.yml  .env.example  .gitattributes
   gateway/nginx.conf
   frontend/            (React + Vite)
-  backend/menu/  backend/order/
-  db/init/01-schema.sql  02-seed-menu.sql
+  backend/menu/  backend/order/  backend/admin/
+  db/init/01-schema.sql  02-seed-menu.sql  03-users.sh
 ```
-- `db/init/*.sql` dipasang ke `docker-entrypoint-initdb.d`: membuat `db_menu`, `db_order`, kedua user dengan GRANT terbatas, tabel, dan contoh menu. Skrip hanya berjalan saat volume baru dibuat; jika skema berubah saat dev, hapus volume (`docker compose down -v`).
-- Akun staf pertama dibuat lewat skrip `npm run seed:admin` di `order-service` (username/password dari env).
+- `db/init/*.sql` & `03-users.sh` dipasang ke `docker-entrypoint-initdb.d`: membuat `db_menu`, `db_order`, `db_admin`, ketiga user dengan GRANT terbatas, tabel, dan contoh menu. Skrip hanya berjalan saat volume baru dibuat; jika skema berubah saat dev, hapus volume (`docker compose down -v`).
+- Akun staf pertama dibuat otomatis saat boot atau lewat skrip `npm run seed:admin` di `admin-service` (username/password dari env).
 - Rate limit Nginx pada `POST /api/orders` dan login; batas ukuran body 100 KB (kecuali `POST /api/menus/*/image`: 3 MB).
 - Volume Docker `uploads`: ditulis `menu-service`, dibaca-saja oleh Nginx dan disajikan di `/uploads/`.
 - Test: unit test untuk kalkulasi total dan transisi status; satu skenario manual end-to-end.
@@ -147,7 +155,7 @@ cafe/
 - **Zero Trust Frontend Price:** Total harga wajib dihitung ulang di `order-service` menggunakan data dari `menu-service`.
 - **Fault Isolation:** Jika `menu-service` mati (`docker stop`), `order-service` mengembalikan HTTP `503` saat membuat pesanan baru, namun pelanggan tetap bisa melacak pesanan lama dan kasir tetap bisa memproses pesanan aktif.
 - **Validasi Input:** Gunakan `Zod` di seluruh endpoint dan *parameterized queries* (`mysql2/promise`).
-- **Resource Limits (VPS 8 GB):** `mariadb: 1G`, `menu-service: 256M`, `order-service: 256M`, `gateway: 128M` (total ±1,7 GB, sisa RAM untuk OS/Docker). MariaDB: `--innodb-buffer-pool-size=256M --max-connections=100`.
+- **Resource Limits (VPS 8 GB):** `mariadb: 1G`, `menu-service: 256M`, `order-service: 256M`, `admin-service: 256M`, `gateway: 128M` (total ±1,9 GB, sisa RAM untuk OS/Docker). MariaDB: `--innodb-buffer-pool-size=256M --max-connections=100`.
 - **Restart & Health:** `restart: unless-stopped` semua container; `depends_on` dengan `condition: service_healthy` (MariaDB, menu-service) memakai endpoint `/health`.
 - **Zona waktu:** `TZ=Asia/Jakarta` di semua container (termasuk MariaDB) agar `order_code` dan perhitungan kedaluwarsa konsisten.
 - **Log:** Driver `json-file` dengan `max-size: 10m`, `max-file: 3` agar disk tidak penuh.

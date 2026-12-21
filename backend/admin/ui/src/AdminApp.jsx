@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { CloseIcon } from '../components/Icons.jsx';
-import { TABLE_LIST, apiFetch, formatRupiah, formatTime } from '../lib/api.js';
+import { CloseIcon } from './components/Icons.jsx';
+import { TABLE_LIST, apiFetch, formatRupiah, formatTime } from './lib/api.js';
 
 function orderPriority(order) {
   if (
@@ -27,7 +26,7 @@ function orderPriority(order) {
   return 4; // Completed or Cancelled
 }
 
-export default function StaffDashboardPage() {
+export default function AdminApp() {
   const [authChecking, setAuthChecking] = useState(true);
   const [staffUser, setStaffUser] = useState(null);
 
@@ -78,7 +77,7 @@ export default function StaffDashboardPage() {
   const [confirmDeleteId, setConfirmDeleteId] = useState(null);
 
   useEffect(() => {
-    apiFetch('/api/orders/auth/me')
+    apiFetch('/api/admin/auth/me')
       .then((data) => setStaffUser(data.username))
       .catch(() => setStaffUser(null))
       .finally(() => setAuthChecking(false));
@@ -154,7 +153,7 @@ export default function StaffDashboardPage() {
     setLoginBusy(true);
     setLoginError('');
     try {
-      const data = await apiFetch('/api/orders/auth/login', {
+      const data = await apiFetch('/api/admin/auth/login', {
         method: 'POST',
         body: JSON.stringify({ username, password }),
       });
@@ -168,7 +167,7 @@ export default function StaffDashboardPage() {
   }
 
   async function handleLogout() {
-    await apiFetch('/api/orders/auth/logout', { method: 'POST' }).catch(() => {});
+    await apiFetch('/api/admin/auth/logout', { method: 'POST' }).catch(() => {});
     setStaffUser(null);
   }
 
@@ -489,12 +488,12 @@ export default function StaffDashboardPage() {
             </button>
           </form>
 
-          <Link
-            to="/"
+          <a
+            href="/"
             className="block text-center min-h-[44px] leading-[44px] text-sm font-medium text-[#7A4B35] underline underline-offset-4"
           >
             Kembali ke Menu Pelanggan
-          </Link>
+          </a>
         </div>
       </div>
     );
@@ -517,12 +516,12 @@ export default function StaffDashboardPage() {
           </div>
 
           <div className="flex items-center gap-2">
-            <Link
-              to="/"
+            <a
+              href="/"
               className="min-h-[44px] px-3.5 rounded-xl border border-[#EAD6B8] inline-flex items-center text-xs sm:text-sm font-semibold"
             >
               Lihat Menu Publik
-            </Link>
+            </a>
             <button
               type="button"
               onClick={handleLogout}

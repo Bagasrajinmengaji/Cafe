@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { BackIcon, CartIcon, CloseIcon, SearchIcon } from '../components/Icons.jsx';
 import {
   TABLE_LIST,
@@ -297,12 +297,12 @@ export default function CustomerOrderPage() {
               <p className="text-sm text-[#7A4B35]">Pesan langsung dari meja Anda</p>
             </div>
           </div>
-          <Link
-            to="/admin"
+          <a
+            href="/admin"
             className="min-h-[44px] px-3 inline-flex items-center text-sm font-medium text-[#6F2F14] underline underline-offset-4"
           >
             Layar Staf
-          </Link>
+          </a>
         </header>
 
         <main className="max-w-lg w-full mx-auto px-4 pb-10 flex-1 flex flex-col justify-center">

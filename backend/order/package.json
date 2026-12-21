@@ -5,11 +5,9 @@
   "type": "module",
   "scripts": {
     "start": "node src/index.js",
-    "seed:admin": "node src/seed-admin.js",
     "test": "node --test src/logic.test.js"
   },
   "dependencies": {
-    "bcryptjs": "^2.4.3",
     "express": "^4.21.2",
     "jsonwebtoken": "^9.0.2",
     "mysql2": "^3.11.5",
