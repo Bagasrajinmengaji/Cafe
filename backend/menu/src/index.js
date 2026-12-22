@@ -20,11 +20,12 @@ if (!JWT_SECRET || JWT_SECRET.length < 16) {
 await fs.mkdir(UPLOAD_DIR, { recursive: true });
 
 const pool = mysql.createPool({
-  host: process.env.DB_HOST || 'mariadb',
+  host: process.env.DB_HOST || 'mysql',
   port: Number(process.env.DB_PORT || 3306),
   user: process.env.DB_USER || 'menu_user',
   password: process.env.DB_PASSWORD || '',
   database: process.env.DB_NAME || 'db_menu',
+  allowPublicKeyRetrieval: true,
   waitForConnections: true,
   connectionLimit: 10,
 });

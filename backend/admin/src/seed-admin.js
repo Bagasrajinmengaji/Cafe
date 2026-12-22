@@ -26,11 +26,12 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     process.exit(1);
   }
   const pool = mysql.createPool({
-    host: process.env.DB_HOST || 'mariadb',
+    host: process.env.DB_HOST || 'mysql',
     port: Number(process.env.DB_PORT || 3306),
     user: process.env.DB_USER || 'admin_user',
     password: process.env.DB_PASSWORD || '',
     database: process.env.DB_NAME || 'db_admin',
+    allowPublicKeyRetrieval: true,
   });
   try {
     await seedAdminAccount(pool, username, password, { overwritePassword: true });

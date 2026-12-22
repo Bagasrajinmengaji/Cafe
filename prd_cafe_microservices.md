@@ -6,7 +6,7 @@
 ---
 
 ## 1. Ringkasan Produk
-Aplikasi web berbasis QR Code yang memungkinkan pelanggan kafe memesan menu, menambahkan catatan kustomisasi per item, dan menyelesaikan pembayaran langsung dari ponsel, baik online (QRIS, E-Wallet, Virtual Account Bank) maupun tunai di kasir dengan menyebutkan nomor meja. Sistem dibangun dengan arsitektur **Pragmatic Microservices** (3 backend service + 1 API Gateway + 1 container MariaDB dengan isolasi logis) agar memenuhi standar microservices dan tetap ringan. VPS (Ubuntu, 8 GB RAM) lebih dari cukup, sehingga limit memori dibuat longgar sebagai pengaman, bukan penghematan ketat.
+Aplikasi web berbasis QR Code yang memungkinkan pelanggan kafe memesan menu, menambahkan catatan kustomisasi per item, dan menyelesaikan pembayaran langsung dari ponsel, baik online (QRIS, E-Wallet, Virtual Account Bank) maupun tunai di kasir dengan menyebutkan nomor meja. Sistem dibangun dengan arsitektur **Pragmatic Microservices** (3 backend service + 1 API Gateway + 1 container MySQL dengan isolasi logis) agar memenuhi standar microservices dan tetap ringan. VPS (Ubuntu, 8 GB RAM) lebih dari cukup, sehingga limit memori dibuat longgar sebagai pengaman, bukan penghematan ketat.
 
 **Strategi Pengerjaan:** Fokus bangun aplikasi web dulu dan jalankan lokal via Docker Compose (`docker compose up`). Konfigurasi VPS (Docker, firewall, deploy) dikerjakan setelah web berjalan, lihat Bagian 7.
 
@@ -21,7 +21,7 @@ Aplikasi web berbasis QR Code yang memungkinkan pelanggan kafe memesan menu, men
 | **Menu Service** | Express.js (Node.js 20+) | `3001` | CRUD katalog menu, kategori, status ketersediaan, upload foto WebP, serta endpoint internal validasi harga batch. |
 | **Order Service** | Express.js (Node.js 20+) | `3002` | Pembuatan pesanan, kalkulasi total di backend, catatan kustom, integrasi Midtrans Snap + Active Sync, dan status dapur. |
 | **Admin Service** | Express.js (Node.js 20+) | `3003` | Autentikasi staf (`db_admin`), skrip seed akun staf, serta menyajikan panel operasional `/admin` langsung dari backend. |
-| **Database** | MariaDB 11.4 (1 Container) | `3306` (tidak di-publish ke host) | Menampung 3 database terpisah (`db_menu`, `db_order`, dan `db_admin`) dengan 3 user MariaDB berbeda (nol SQL `JOIN` lintas database). |
+| **Database** | MySQL 8.4 (1 Container) | `3306` (tidak di-publish ke host) | Menampung 3 database terpisah (`db_menu`, `db_order`, dan `db_admin`) dengan 3 user MySQL berbeda (nol SQL `JOIN` lintas database). |
 
 ---
 
@@ -52,7 +52,7 @@ Aplikasi web berbasis QR Code yang memungkinkan pelanggan kafe memesan menu, men
 
 ---
 
-## 4. Desain Database (MariaDB)
+## 4. Desain Database (MySQL)
 
 ### Database 1: `db_menu` (User: `menu_user`)
 - **`menus`**:
@@ -155,9 +155,9 @@ cafe/
 - **Zero Trust Frontend Price:** Total harga wajib dihitung ulang di `order-service` menggunakan data dari `menu-service`.
 - **Fault Isolation:** Jika `menu-service` mati (`docker stop`), `order-service` mengembalikan HTTP `503` saat membuat pesanan baru, namun pelanggan tetap bisa melacak pesanan lama dan kasir tetap bisa memproses pesanan aktif.
 - **Validasi Input:** Gunakan `Zod` di seluruh endpoint dan *parameterized queries* (`mysql2/promise`).
-- **Resource Limits (VPS 8 GB):** `mariadb: 1G`, `menu-service: 256M`, `order-service: 256M`, `admin-service: 256M`, `gateway: 128M` (total ±1,9 GB, sisa RAM untuk OS/Docker). MariaDB: `--innodb-buffer-pool-size=256M --max-connections=100`.
-- **Restart & Health:** `restart: unless-stopped` semua container; `depends_on` dengan `condition: service_healthy` (MariaDB, menu-service) memakai endpoint `/health`.
-- **Zona waktu:** `TZ=Asia/Jakarta` di semua container (termasuk MariaDB) agar `order_code` dan perhitungan kedaluwarsa konsisten.
+- **Resource Limits (VPS 8 GB):** `mysql: 1G`, `menu-service: 256M`, `order-service: 256M`, `admin-service: 256M`, `gateway: 128M` (total ±1,9 GB, sisa RAM untuk OS/Docker). MySQL: `--innodb-buffer-pool-size=256M --max-connections=100`.
+- **Restart & Health:** `restart: unless-stopped` semua container; `depends_on` dengan `condition: service_healthy` (MySQL, menu-service) memakai endpoint `/health`.
+- **Zona waktu:** `TZ=Asia/Jakarta` di semua container (termasuk MySQL) agar `order_code` dan perhitungan kedaluwarsa konsisten.
 - **Log:** Driver `json-file` dengan `max-size: 10m`, `max-file: 3` agar disk tidak penuh.
 - **Environment:** `MIDTRANS_SERVER_KEY` hanya boleh ada di `.env` backend. Semua file skrip/SQL wajib menggunakan line ending **LF** (penting karena dikembangkan di Windows, dijalankan di Ubuntu; tambahkan `.gitattributes` `* text=auto eol=lf`). `.env` tidak boleh di-commit; sediakan `.env.example`.
 

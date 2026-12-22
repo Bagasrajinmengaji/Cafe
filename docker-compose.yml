@@ -5,8 +5,8 @@ x-logging: &default-logging
     max-file: "3"
 
 services:
-  mariadb:
-    image: mariadb:11.4
+  mysql:
+    image: mysql:8.4
     restart: unless-stopped
     command:
       - --innodb-buffer-pool-size=256M
@@ -15,7 +15,7 @@ services:
       - --collation-server=utf8mb4_unicode_ci
     environment:
       TZ: ${TZ:-Asia/Jakarta}
-      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
       MENU_DB_NAME: ${MENU_DB_NAME:-db_menu}
       MENU_DB_USER: ${MENU_DB_USER:-menu_user}
       MENU_DB_PASSWORD: ${MENU_DB_PASSWORD}
@@ -26,14 +26,14 @@ services:
       ADMIN_DB_USER: ${ADMIN_DB_USER:-admin_user}
       ADMIN_DB_PASSWORD: ${ADMIN_DB_PASSWORD}
     volumes:
-      - mariadb_data:/var/lib/mysql
+      - mysql_data:/var/lib/mysql
       - ./db/init:/docker-entrypoint-initdb.d:ro
     healthcheck:
-      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p$$MYSQL_ROOT_PASSWORD --silent"]
       interval: 10s
       timeout: 5s
       retries: 10
-      start_period: 20s
+      start_period: 25s
     deploy:
       resources:
         limits:
@@ -49,7 +49,7 @@ services:
     environment:
       TZ: ${TZ:-Asia/Jakarta}
       PORT: "3001"
-      DB_HOST: mariadb
+      DB_HOST: mysql
       DB_PORT: "3306"
       DB_NAME: ${MENU_DB_NAME:-db_menu}
       DB_USER: ${MENU_DB_USER:-menu_user}
@@ -59,7 +59,7 @@ services:
     volumes:
       - uploads_data:/uploads
     depends_on:
-      mariadb:
+      mysql:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
@@ -82,7 +82,7 @@ services:
     environment:
       TZ: ${TZ:-Asia/Jakarta}
       PORT: "3002"
-      DB_HOST: mariadb
+      DB_HOST: mysql
       DB_PORT: "3306"
       DB_NAME: ${ORDER_DB_NAME:-db_order}
       DB_USER: ${ORDER_DB_USER:-order_user}
@@ -93,7 +93,7 @@ services:
       MIDTRANS_IS_PRODUCTION: ${MIDTRANS_IS_PRODUCTION:-false}
       MIDTRANS_SERVER_KEY: ${MIDTRANS_SERVER_KEY:-}
     depends_on:
-      mariadb:
+      mysql:
         condition: service_healthy
       menu-service:
         condition: service_healthy
@@ -120,7 +120,7 @@ services:
     environment:
       TZ: ${TZ:-Asia/Jakarta}
       PORT: "3003"
-      DB_HOST: mariadb
+      DB_HOST: mysql
       DB_PORT: "3306"
       DB_NAME: ${ADMIN_DB_NAME:-db_admin}
       DB_USER: ${ADMIN_DB_USER:-admin_user}
@@ -129,7 +129,7 @@ services:
       ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD}
     depends_on:
-      mariadb:
+      mysql:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3003/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
@@ -177,5 +177,5 @@ services:
     logging: *default-logging
 
 volumes:
-  mariadb_data:
+  mysql_data:
   uploads_data:
