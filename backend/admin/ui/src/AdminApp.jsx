@@ -450,7 +450,7 @@ export default function AdminApp() {
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 placeholder="Contoh: admin"
-                className="w-full min-h-[46px] rounded-xl border border-[#D8BFA0] px-3.5 text-sm"
+                className="w-full min-h-11.5 rounded-xl border border-[#D8BFA0] px-3.5 text-sm"
               />
             </div>
 
@@ -466,7 +466,7 @@ export default function AdminApp() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Masukkan password staf"
-                className="w-full min-h-[46px] rounded-xl border border-[#D8BFA0] px-3.5 text-sm"
+                className="w-full min-h-11.5 rounded-xl border border-[#D8BFA0] px-3.5 text-sm"
               />
             </div>
 
@@ -482,7 +482,7 @@ export default function AdminApp() {
             <button
               type="submit"
               disabled={loginBusy}
-              className="w-full min-h-[48px] rounded-full bg-[#FFC93C] hover:bg-[#F5BD26] text-[#6F2F14] font-bold text-sm cursor-pointer"
+              className="w-full min-h-12 rounded-full bg-[#FFC93C] hover:bg-[#F5BD26] text-[#6F2F14] font-bold text-sm cursor-pointer"
             >
               {loginBusy ? 'Memverifikasi...' : 'Masuk Layar Staf'}
             </button>
@@ -490,7 +490,7 @@ export default function AdminApp() {
 
           <a
             href="/"
-            className="block text-center min-h-[44px] leading-[44px] text-sm font-medium text-[#7A4B35] underline underline-offset-4"
+            className="block text-center min-h-11 leading-11 text-sm font-medium text-[#7A4B35] underline underline-offset-4"
           >
             Kembali ke Menu Pelanggan
           </a>
@@ -518,14 +518,14 @@ export default function AdminApp() {
           <div className="flex items-center gap-2">
             <a
               href="/"
-              className="min-h-[44px] px-3.5 rounded-xl border border-[#EAD6B8] inline-flex items-center text-xs sm:text-sm font-semibold"
+              className="min-h-11 px-3.5 rounded-xl border border-[#EAD6B8] inline-flex items-center text-xs sm:text-sm font-semibold"
             >
               Lihat Menu Publik
             </a>
             <button
               type="button"
               onClick={handleLogout}
-              className="min-h-[44px] px-4 rounded-xl bg-[#FDEFD3] border border-[#D8BFA0] text-xs sm:text-sm font-bold cursor-pointer"
+              className="min-h-11 px-4 rounded-xl bg-[#FDEFD3] border border-[#D8BFA0] text-xs sm:text-sm font-bold cursor-pointer"
             >
               Keluar
             </button>
@@ -536,7 +536,7 @@ export default function AdminApp() {
           <button
             type="button"
             onClick={() => setActiveTab('orders')}
-            className={`min-h-[44px] px-4 rounded-full text-sm font-bold cursor-pointer ${
+            className={`min-h-11 px-4 rounded-full text-sm font-bold cursor-pointer ${
               activeTab === 'orders'
                 ? 'bg-[#6F2F14] text-[#FDEFD3]'
                 : 'bg-[#FDEFD3] text-[#6F2F14]'
@@ -547,7 +547,7 @@ export default function AdminApp() {
           <button
             type="button"
             onClick={() => setActiveTab('menus')}
-            className={`min-h-[44px] px-4 rounded-full text-sm font-bold cursor-pointer ${
+            className={`min-h-11 px-4 rounded-full text-sm font-bold cursor-pointer ${
               activeTab === 'menus'
                 ? 'bg-[#6F2F14] text-[#FDEFD3]'
                 : 'bg-[#FDEFD3] text-[#6F2F14]'
@@ -570,7 +570,7 @@ export default function AdminApp() {
                   id="filter-table"
                   value={tableFilter}
                   onChange={(e) => setTableFilter(e.target.value)}
-                  className="min-h-[44px] rounded-xl border border-[#D8BFA0] px-3 text-sm font-semibold bg-white"
+                  className="min-h-11 rounded-xl border border-[#D8BFA0] px-3 text-sm font-semibold bg-white"
                 >
                   <option value="">Semua Meja</option>
                   {TABLE_LIST.map((t) => (
@@ -590,7 +590,7 @@ export default function AdminApp() {
                       key={tab.id}
                       type="button"
                       onClick={() => setQueueView(tab.id)}
-                      className={`min-h-[38px] px-3 rounded-lg text-xs sm:text-sm font-bold cursor-pointer ${
+                      className={`min-h-9.5 px-3 rounded-lg text-xs sm:text-sm font-bold cursor-pointer ${
                         queueView === tab.id ? 'bg-white text-[#6F2F14]' : 'text-[#7A4B35]'
                       }`}
                     >
@@ -603,7 +603,7 @@ export default function AdminApp() {
               <button
                 type="button"
                 onClick={() => loadOrders(false)}
-                className="min-h-[44px] px-4 rounded-xl border border-[#D8BFA0] text-sm font-semibold cursor-pointer"
+                className="min-h-11 px-4 rounded-xl border border-[#D8BFA0] text-sm font-semibold cursor-pointer"
               >
                 Segarkan Sekarang
               </button>
@@ -628,7 +628,7 @@ export default function AdminApp() {
                 <button
                   type="button"
                   onClick={() => loadOrders(false)}
-                  className="min-h-[44px] px-5 rounded-full bg-[#FFC93C] text-[#6F2F14] font-bold text-sm cursor-pointer"
+                  className="min-h-11 px-5 rounded-full bg-[#FFC93C] text-[#6F2F14] font-bold text-sm cursor-pointer"
                 >
                   Coba Muat Ulang
                 </button>
@@ -746,7 +746,7 @@ export default function AdminApp() {
                                     `Pembayaran tunai Meja ${order.table_number} (${order.order_code}) diterima.`
                                   )
                                 }
-                                className="min-h-[44px] px-4 rounded-full bg-[#FFC93C] hover:bg-[#F5BD26] text-[#6F2F14] font-bold text-sm cursor-pointer"
+                                className="min-h-11 px-4 rounded-full bg-[#FFC93C] hover:bg-[#F5BD26] text-[#6F2F14] font-bold text-sm cursor-pointer"
                               >
                                 Terima Tunai
                               </button>
@@ -754,7 +754,7 @@ export default function AdminApp() {
                                 type="button"
                                 disabled={isBusy}
                                 onClick={() => openEditOrderModal(order)}
-                                className="min-h-[44px] px-4 rounded-xl border border-[#6F2F14] text-[#6F2F14] font-bold text-sm cursor-pointer"
+                                className="min-h-11 px-4 rounded-xl border border-[#6F2F14] text-[#6F2F14] font-bold text-sm cursor-pointer"
                               >
                                 Ubah Pesanan
                               </button>
@@ -776,7 +776,7 @@ export default function AdminApp() {
                                   `Status bayar ${order.order_code} disinkronkan dari Midtrans.`
                                 )
                               }
-                              className="min-h-[44px] px-4 rounded-xl border border-[#6F2F14] font-bold text-sm cursor-pointer"
+                              className="min-h-11 px-4 rounded-xl border border-[#6F2F14] font-bold text-sm cursor-pointer"
                             >
                               Sync Bayar
                             </button>
@@ -800,7 +800,7 @@ export default function AdminApp() {
                                   `Pesanan ${order.order_code} mulai diproses dapur.`
                                 )
                               }
-                              className="min-h-[44px] px-4 rounded-full bg-[#FFC93C] hover:bg-[#F5BD26] text-[#6F2F14] font-bold text-sm cursor-pointer"
+                              className="min-h-11 px-4 rounded-full bg-[#FFC93C] hover:bg-[#F5BD26] text-[#6F2F14] font-bold text-sm cursor-pointer"
                             >
                               Mulai Masak
                             </button>
@@ -824,7 +824,7 @@ export default function AdminApp() {
                                   `Pesanan ${order.order_code} selesai disajikan.`
                                 )
                               }
-                              className="min-h-[44px] px-4 rounded-full bg-[#6F2F14] text-[#FDEFD3] font-bold text-sm cursor-pointer"
+                              className="min-h-11 px-4 rounded-full bg-[#6F2F14] text-[#FDEFD3] font-bold text-sm cursor-pointer"
                             >
                               Tandai Selesai
                             </button>
@@ -850,14 +850,14 @@ export default function AdminApp() {
                                       `Pesanan ${order.order_code} dibatalkan.`
                                     )
                                   }
-                                  className="min-h-[44px] px-3 rounded-xl bg-[#991B1B] text-white font-bold text-xs cursor-pointer"
+                                  className="min-h-11 px-3 rounded-xl bg-[#991B1B] text-white font-bold text-xs cursor-pointer"
                                 >
                                   Ya, Batalkan
                                 </button>
                                 <button
                                   type="button"
                                   onClick={() => setConfirmCancelCode('')}
-                                  className="min-h-[44px] px-3 rounded-xl border border-[#D8BFA0] text-xs font-semibold cursor-pointer"
+                                  className="min-h-11 px-3 rounded-xl border border-[#D8BFA0] text-xs font-semibold cursor-pointer"
                                 >
                                   Batal
                                 </button>
@@ -867,7 +867,7 @@ export default function AdminApp() {
                                 type="button"
                                 disabled={isBusy}
                                 onClick={() => setConfirmCancelCode(order.order_code)}
-                                className="min-h-[44px] px-3.5 rounded-xl border border-[#FCA5A5] text-[#991B1B] font-semibold text-xs cursor-pointer"
+                                className="min-h-11 px-3.5 rounded-xl border border-[#FCA5A5] text-[#991B1B] font-semibold text-xs cursor-pointer"
                               >
                                 Batalkan
                               </button>
@@ -893,7 +893,7 @@ export default function AdminApp() {
               <button
                 type="button"
                 onClick={openCreateMenuModal}
-                className="min-h-[46px] px-5 rounded-full bg-[#FFC93C] hover:bg-[#F5BD26] text-[#6F2F14] font-bold text-sm cursor-pointer"
+                className="min-h-11.5 px-5 rounded-full bg-[#FFC93C] hover:bg-[#F5BD26] text-[#6F2F14] font-bold text-sm cursor-pointer"
               >
                 Tambah Menu Baru
               </button>
@@ -918,7 +918,7 @@ export default function AdminApp() {
                 <button
                   type="button"
                   onClick={openCreateMenuModal}
-                  className="min-h-[44px] px-5 rounded-full bg-[#FFC93C] text-[#6F2F14] font-bold text-sm cursor-pointer"
+                  className="min-h-11 px-5 rounded-full bg-[#FFC93C] text-[#6F2F14] font-bold text-sm cursor-pointer"
                 >
                   Tambah Menu Pertama
                 </button>
@@ -967,14 +967,14 @@ export default function AdminApp() {
                         <button
                           type="button"
                           onClick={() => toggleMenuAvailability(menu)}
-                          className="min-h-[44px] px-3 rounded-xl bg-[#FDEFD3] border border-[#D8BFA0] text-xs font-bold cursor-pointer"
+                          className="min-h-11 px-3 rounded-xl bg-[#FDEFD3] border border-[#D8BFA0] text-xs font-bold cursor-pointer"
                         >
                           {menu.is_available ? 'Tandai Habis' : 'Aktifkan'}
                         </button>
                         <button
                           type="button"
                           onClick={() => openEditMenuModal(menu)}
-                          className="min-h-[44px] px-3 rounded-xl border border-[#6F2F14] text-xs font-bold cursor-pointer"
+                          className="min-h-11 px-3 rounded-xl border border-[#6F2F14] text-xs font-bold cursor-pointer"
                         >
                           Ubah / Foto
                         </button>
@@ -983,14 +983,14 @@ export default function AdminApp() {
                             <button
                               type="button"
                               onClick={() => handleDeleteMenu(menu.id)}
-                              className="min-h-[44px] px-3 rounded-xl bg-[#991B1B] text-white text-xs font-bold cursor-pointer"
+                              className="min-h-11 px-3 rounded-xl bg-[#991B1B] text-white text-xs font-bold cursor-pointer"
                             >
                               Ya, Hapus
                             </button>
                             <button
                               type="button"
                               onClick={() => setConfirmDeleteId(null)}
-                              className="min-h-[44px] px-2.5 rounded-xl border border-[#D8BFA0] text-xs font-semibold cursor-pointer"
+                              className="min-h-11 px-2.5 rounded-xl border border-[#D8BFA0] text-xs font-semibold cursor-pointer"
                             >
                               Batal
                             </button>
@@ -999,7 +999,7 @@ export default function AdminApp() {
                           <button
                             type="button"
                             onClick={() => setConfirmDeleteId(menu.id)}
-                            className="min-h-[44px] px-3 rounded-xl border border-[#FCA5A5] text-[#991B1B] text-xs font-semibold cursor-pointer"
+                            className="min-h-11 px-3 rounded-xl border border-[#FCA5A5] text-[#991B1B] text-xs font-semibold cursor-pointer"
                           >
                             Hapus
                           </button>
@@ -1065,7 +1065,7 @@ export default function AdminApp() {
                         >
                           -
                         </button>
-                        <span className="min-w-[24px] text-center font-bold text-sm">
+                        <span className="min-w-6 text-center font-bold text-sm">
                           {it.quantity}
                         </span>
                         <button
@@ -1094,7 +1094,7 @@ export default function AdminApp() {
                       }
                       placeholder="Catatan dapur (opsional)"
                       aria-label={`Catatan untuk ${it.name}`}
-                      className="w-full min-h-[44px] rounded-xl border border-[#D8BFA0] px-3 text-xs"
+                      className="w-full min-h-11 rounded-xl border border-[#D8BFA0] px-3 text-xs"
                     />
                   </div>
                 ))}
@@ -1109,7 +1109,7 @@ export default function AdminApp() {
                     id="add-menu-select"
                     value={addMenuId}
                     onChange={(e) => setAddMenuId(e.target.value)}
-                    className="flex-1 min-h-[44px] rounded-xl border border-[#D8BFA0] bg-white px-3 text-sm"
+                    className="flex-1 min-h-11 rounded-xl border border-[#D8BFA0] bg-white px-3 text-sm"
                   >
                     {menus
                       .filter((m) => m.is_available)
@@ -1122,7 +1122,7 @@ export default function AdminApp() {
                   <button
                     type="button"
                     onClick={addItemToDraftOrder}
-                    className="min-h-[44px] px-4 rounded-xl bg-[#6F2F14] text-[#FDEFD3] font-bold text-xs cursor-pointer"
+                    className="min-h-11 px-4 rounded-xl bg-[#6F2F14] text-[#FDEFD3] font-bold text-xs cursor-pointer"
                   >
                     Tambahkan
                   </button>
@@ -1150,7 +1150,7 @@ export default function AdminApp() {
               <button
                 type="submit"
                 disabled={savingOrderItems || draftOrderItems.length === 0}
-                className="w-full min-h-[48px] rounded-full bg-[#FFC93C] hover:bg-[#F5BD26] text-[#6F2F14] font-bold text-sm cursor-pointer"
+                className="w-full min-h-12 rounded-full bg-[#FFC93C] hover:bg-[#F5BD26] text-[#6F2F14] font-bold text-sm cursor-pointer"
               >
                 {savingOrderItems ? 'Menyimpan...' : 'Simpan Perubahan Pesanan'}
               </button>
@@ -1199,7 +1199,7 @@ export default function AdminApp() {
                   value={menuForm.name}
                   onChange={(e) => setMenuForm((f) => ({ ...f, name: e.target.value }))}
                   placeholder="Contoh: Es Kopi Susu Gula Aren"
-                  className="w-full min-h-[44px] rounded-xl border border-[#D8BFA0] px-3 text-sm"
+                  className="w-full min-h-11 rounded-xl border border-[#D8BFA0] px-3 text-sm"
                 />
               </div>
 
@@ -1217,7 +1217,7 @@ export default function AdminApp() {
                     value={menuForm.category}
                     onChange={(e) => setMenuForm((f) => ({ ...f, category: e.target.value }))}
                     placeholder="Contoh: Kopi"
-                    className="w-full min-h-[44px] rounded-xl border border-[#D8BFA0] px-3 text-sm"
+                    className="w-full min-h-11 rounded-xl border border-[#D8BFA0] px-3 text-sm"
                   />
                   <datalist id="category-suggestions">
                     <option value="Kopi" />
@@ -1241,7 +1241,7 @@ export default function AdminApp() {
                     value={menuForm.price}
                     onChange={(e) => setMenuForm((f) => ({ ...f, price: e.target.value }))}
                     placeholder="Contoh: 22000"
-                    className="w-full min-h-[44px] rounded-xl border border-[#D8BFA0] px-3 text-sm"
+                    className="w-full min-h-11 rounded-xl border border-[#D8BFA0] px-3 text-sm"
                   />
                 </div>
               </div>
@@ -1270,7 +1270,7 @@ export default function AdminApp() {
                   type="file"
                   accept="image/jpeg,image/png,image/webp"
                   onChange={handleFileChange}
-                  className="block w-full text-xs text-[#6F2F14] file:mr-3 file:min-h-[40px] file:px-4 file:rounded-full file:border-0 file:bg-[#6F2F14] file:text-[#FDEFD3] file:font-semibold file:cursor-pointer"
+                  className="block w-full text-xs text-[#6F2F14] file:mr-3 file:min-h-10 file:px-4 file:rounded-full file:border-0 file:bg-[#6F2F14] file:text-[#FDEFD3] file:font-semibold file:cursor-pointer"
                 />
                 <p className="text-xs text-[#7A4B35]">
                   JPG, PNG, atau WebP maksimal 2 MB. Dikecilkan ke maks 800 px format WebP.
@@ -1295,12 +1295,12 @@ export default function AdminApp() {
                     value={menuForm.image_url}
                     onChange={(e) => setMenuForm((f) => ({ ...f, image_url: e.target.value }))}
                     placeholder="/images/menu/kopi-susu.webp"
-                    className="w-full min-h-[44px] rounded-xl border border-[#D8BFA0] bg-white px-3 text-xs"
+                    className="w-full min-h-11 rounded-xl border border-[#D8BFA0] bg-white px-3 text-xs"
                   />
                 </div>
               </div>
 
-              <label className="flex items-center gap-2.5 min-h-[44px] cursor-pointer">
+              <label className="flex items-center gap-2.5 min-h-11 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={menuForm.is_available}
@@ -1324,7 +1324,7 @@ export default function AdminApp() {
               <button
                 type="submit"
                 disabled={savingMenu}
-                className="w-full min-h-[48px] rounded-full bg-[#FFC93C] hover:bg-[#F5BD26] text-[#6F2F14] font-bold text-sm cursor-pointer"
+                className="w-full min-h-12 rounded-full bg-[#FFC93C] hover:bg-[#F5BD26] text-[#6F2F14] font-bold text-sm cursor-pointer"
               >
                 {savingMenu ? 'Menyimpan...' : 'Simpan Menu'}
               </button>

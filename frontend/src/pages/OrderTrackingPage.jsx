@@ -149,13 +149,13 @@ export default function OrderTrackingPage() {
             <button
               type="button"
               onClick={() => fetchOrder(false)}
-              className="w-full min-h-[48px] rounded-full bg-[#FFC93C] text-[#6F2F14] font-bold text-sm cursor-pointer"
+              className="w-full min-h-12 rounded-full bg-[#FFC93C] text-[#6F2F14] font-bold text-sm cursor-pointer"
             >
               Coba Muat Ulang
             </button>
             <Link
               to="/"
-              className="w-full min-h-[48px] rounded-full border border-[#D8BFA0] inline-flex items-center justify-center font-semibold text-sm"
+              className="w-full min-h-12 rounded-full border border-[#D8BFA0] inline-flex items-center justify-center font-semibold text-sm"
             >
               Kembali ke Menu Utama
             </Link>
@@ -175,7 +175,7 @@ export default function OrderTrackingPage() {
       <header className="max-w-lg mx-auto px-4 pt-5 pb-3 flex items-center justify-between gap-3">
         <Link
           to={`/?table=${order.table_number}`}
-          className="min-h-[44px] px-3.5 rounded-xl bg-white border border-[#EAD6B8] inline-flex items-center gap-1.5 text-sm font-semibold"
+          className="min-h-11 px-3.5 rounded-xl bg-white border border-[#EAD6B8] inline-flex items-center gap-1.5 text-sm font-semibold"
         >
           <BackIcon className="w-4 h-4" />
           <span>Menu</span>
@@ -254,7 +254,7 @@ export default function OrderTrackingPage() {
                   <button
                     type="button"
                     onClick={handlePayNow}
-                    className="w-full min-h-[50px] rounded-full bg-[#FFC93C] hover:bg-[#F5BD26] text-[#6F2F14] font-bold text-base cursor-pointer"
+                    className="w-full min-h-12.5 rounded-full bg-[#FFC93C] hover:bg-[#F5BD26] text-[#6F2F14] font-bold text-base cursor-pointer"
                   >
                     Bayar Sekarang ({formatRupiah(order.total_amount)})
                   </button>
@@ -263,7 +263,7 @@ export default function OrderTrackingPage() {
                   type="button"
                   onClick={handleSyncPayment}
                   disabled={syncing}
-                  className="w-full min-h-[48px] rounded-full bg-white border-2 border-[#6F2F14] text-[#6F2F14] font-bold text-sm cursor-pointer"
+                  className="w-full min-h-12 rounded-full bg-white border-2 border-[#6F2F14] text-[#6F2F14] font-bold text-sm cursor-pointer"
                 >
                   {syncing ? 'Memeriksa Status...' : 'Cek Status Bayar'}
                 </button>
@@ -322,7 +322,7 @@ export default function OrderTrackingPage() {
 
         <Link
           to={`/?table=${order.table_number}`}
-          className="w-full min-h-[50px] rounded-full bg-white border border-[#D8BFA0] inline-flex items-center justify-center font-bold text-sm"
+          className="w-full min-h-12.5 rounded-full bg-white border border-[#D8BFA0] inline-flex items-center justify-center font-bold text-sm"
         >
           Buat Pesanan Tambahan untuk Meja {order.table_number}
         </Link>

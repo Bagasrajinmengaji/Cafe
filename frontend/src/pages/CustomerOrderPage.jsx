@@ -299,7 +299,7 @@ export default function CustomerOrderPage() {
           </div>
           <a
             href="/admin"
-            className="min-h-[44px] px-3 inline-flex items-center text-sm font-medium text-[#6F2F14] underline underline-offset-4"
+            className="min-h-11 px-3 inline-flex items-center text-sm font-medium text-[#6F2F14] underline underline-offset-4"
           >
             Layar Staf
           </a>
@@ -334,7 +334,7 @@ export default function CustomerOrderPage() {
                     id="welcome-table"
                     value={selectedTable}
                     onChange={(e) => handleTableSelect(e.target.value)}
-                    className="w-full min-h-[48px] rounded-xl border border-[#D8BFA0] bg-white px-3.5 text-base font-medium text-[#6F2F14]"
+                    className="w-full min-h-12 rounded-xl border border-[#D8BFA0] bg-white px-3.5 text-base font-medium text-[#6F2F14]"
                   >
                     {TABLE_LIST.map((t) => (
                       <option key={t} value={t}>
@@ -398,7 +398,7 @@ export default function CustomerOrderPage() {
 
             <button
               type="submit"
-              className="w-full min-h-[52px] rounded-full bg-[#FFC93C] hover:bg-[#F5BD26] active:bg-[#E7AE18] text-[#6F2F14] font-bold text-base transition-colors cursor-pointer"
+              className="w-full min-h-13 rounded-full bg-[#FFC93C] hover:bg-[#F5BD26] active:bg-[#E7AE18] text-[#6F2F14] font-bold text-base transition-colors cursor-pointer"
             >
               Mulai Pilih Menu
             </button>
@@ -427,7 +427,7 @@ export default function CustomerOrderPage() {
                   sessionStorage.setItem(METHOD_STORAGE_KEY, paymentMethod);
                   setHasChosenMethod(false);
                 }}
-                className="min-h-[32px] text-xs font-medium text-[#7A4B35] underline underline-offset-2 text-left cursor-pointer"
+                className="min-h-8 text-xs font-medium text-[#7A4B35] underline underline-offset-2 text-left cursor-pointer"
               >
                 {paymentMethod === 'CASH' ? 'Bayar Tunai di Kasir' : 'Bayar Online'} (Ubah)
               </button>
@@ -437,7 +437,7 @@ export default function CustomerOrderPage() {
           <div className="flex items-center gap-2 shrink-0">
             {qrTable ? (
               <span
-                className="min-h-[44px] px-3.5 rounded-xl bg-white border border-[#EAD6B8] inline-flex items-center text-sm font-bold"
+                className="min-h-11 px-3.5 rounded-xl bg-white border border-[#EAD6B8] inline-flex items-center text-sm font-bold"
                 title="Nomor meja terkunci dari QR"
               >
                 Meja {qrTable}
@@ -451,7 +451,7 @@ export default function CustomerOrderPage() {
                   id="header-table"
                   value={selectedTable}
                   onChange={(e) => handleTableSelect(e.target.value)}
-                  className="min-h-[44px] rounded-xl bg-white border border-[#D8BFA0] px-3 text-sm font-bold text-[#6F2F14]"
+                  className="min-h-11 rounded-xl bg-white border border-[#D8BFA0] px-3 text-sm font-bold text-[#6F2F14]"
                 >
                   {TABLE_LIST.map((t) => (
                     <option key={t} value={t}>
@@ -478,7 +478,7 @@ export default function CustomerOrderPage() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Cari kopi, roti, atau camilan..."
-              className="w-full min-h-[44px] rounded-full bg-white border border-[#D8BFA0] pl-11 pr-10 text-sm text-[#6F2F14] placeholder:text-[#7A4B35]"
+              className="w-full min-h-11 rounded-full bg-white border border-[#D8BFA0] pl-11 pr-10 text-sm text-[#6F2F14] placeholder:text-[#7A4B35]"
             />
             {searchQuery && (
               <button
@@ -509,7 +509,7 @@ export default function CustomerOrderPage() {
             <button
               type="button"
               onClick={fetchCatalog}
-              className="min-h-[44px] px-5 rounded-full bg-[#FFC93C] text-[#6F2F14] font-bold text-sm cursor-pointer"
+              className="min-h-11 px-5 rounded-full bg-[#FFC93C] text-[#6F2F14] font-bold text-sm cursor-pointer"
             >
               Muat Ulang Menu
             </button>
@@ -526,7 +526,7 @@ export default function CustomerOrderPage() {
             {/* Sticky Category Sidebar */}
             <nav
               aria-label="Kategori Menu"
-              className="w-24 sm:w-36 shrink-0 sticky top-[122px] space-y-1.5"
+              className="w-24 sm:w-36 shrink-0 sticky top-30.5 space-y-1.5"
             >
               {categories.map((cat) => {
                 const isActive = activeCategory === cat;
@@ -535,7 +535,7 @@ export default function CustomerOrderPage() {
                     key={cat}
                     type="button"
                     onClick={() => setActiveCategory(cat)}
-                    className={`w-full min-h-[48px] px-2.5 py-2 rounded-xl text-left text-xs sm:text-sm font-semibold transition-colors cursor-pointer break-words ${
+                    className={`w-full min-h-12 px-2.5 py-2 rounded-xl text-left text-xs sm:text-sm font-semibold transition-colors cursor-pointer wrap-break-word ${
                       isActive
                         ? 'bg-[#6F2F14] text-[#FDEFD3]'
                         : 'bg-white text-[#6F2F14] border border-[#EAD6B8] hover:bg-[#FFF8EB]'
@@ -560,7 +560,7 @@ export default function CustomerOrderPage() {
                       setSearchQuery('');
                       setActiveCategory('Semua');
                     }}
-                    className="min-h-[44px] px-5 rounded-full bg-[#FFC93C] text-[#6F2F14] font-bold text-sm cursor-pointer"
+                    className="min-h-11 px-5 rounded-full bg-[#FFC93C] text-[#6F2F14] font-bold text-sm cursor-pointer"
                   >
                     Tampilkan Semua Menu
                   </button>
@@ -587,7 +587,7 @@ export default function CustomerOrderPage() {
                           >
                             <div className="min-w-0 flex-1 space-y-1">
                               <div className="flex flex-wrap items-center gap-1.5">
-                                <h3 className="text-base sm:text-lg font-bold leading-snug break-words">
+                                <h3 className="text-base sm:text-lg font-bold leading-snug wrap-break-word">
                                   {menu.name}
                                 </h3>
                                 {!menu.is_available && (
@@ -602,7 +602,7 @@ export default function CustomerOrderPage() {
                               </p>
 
                               {menu.description && (
-                                <p className="text-xs sm:text-sm text-[#7A4B35] leading-relaxed break-words">
+                                <p className="text-xs sm:text-sm text-[#7A4B35] leading-relaxed wrap-break-word">
                                   {menu.description}
                                 </p>
                               )}
@@ -632,7 +632,7 @@ export default function CustomerOrderPage() {
                                 <button
                                   type="button"
                                   onClick={() => openItemSheet(menu)}
-                                  className="-mt-4 min-h-[44px] min-w-[88px] px-4 rounded-full bg-[#FFC93C] hover:bg-[#F5BD26] active:bg-[#E7AE18] text-[#6F2F14] border border-[#6F2F14]/15 font-bold text-xs sm:text-sm cursor-pointer"
+                                  className="-mt-4 min-h-11 min-w-22 px-4 rounded-full bg-[#FFC93C] hover:bg-[#F5BD26] active:bg-[#E7AE18] text-[#6F2F14] border border-[#6F2F14]/15 font-bold text-xs sm:text-sm cursor-pointer"
                                 >
                                   Tambah
                                 </button>
@@ -640,7 +640,7 @@ export default function CustomerOrderPage() {
                                 <button
                                   type="button"
                                   disabled
-                                  className="-mt-4 min-h-[44px] min-w-[88px] px-4 rounded-full bg-[#EFE3CE] text-[#6B5344] font-semibold text-xs sm:text-sm cursor-not-allowed"
+                                  className="-mt-4 min-h-11 min-w-22 px-4 rounded-full bg-[#EFE3CE] text-[#6B5344] font-semibold text-xs sm:text-sm cursor-not-allowed"
                                 >
                                   Habis
                                 </button>
@@ -668,7 +668,7 @@ export default function CustomerOrderPage() {
                 setCheckoutError('');
                 setIsCartOpen(true);
               }}
-              className="w-full min-h-[56px] px-5 rounded-full bg-[#FFC93C] hover:bg-[#F5BD26] text-[#6F2F14] border-2 border-[#6F2F14] shadow-lg flex items-center justify-between gap-3 font-bold cursor-pointer"
+              className="w-full min-h-14 px-5 rounded-full bg-[#FFC93C] hover:bg-[#F5BD26] text-[#6F2F14] border-2 border-[#6F2F14] shadow-lg flex items-center justify-between gap-3 font-bold cursor-pointer"
             >
               <span className="inline-flex items-center gap-2 text-sm sm:text-base">
                 <CartIcon className="w-5 h-5" />
@@ -754,7 +754,7 @@ export default function CustomerOrderPage() {
                   >
                     -
                   </button>
-                  <span className="min-w-[28px] text-center font-bold text-base">
+                  <span className="min-w-7 text-center font-bold text-base">
                     {detailQty}
                   </span>
                   <button
@@ -770,7 +770,7 @@ export default function CustomerOrderPage() {
 
               <button
                 type="submit"
-                className="w-full min-h-[52px] rounded-full bg-[#FFC93C] hover:bg-[#F5BD26] text-[#6F2F14] font-bold text-base cursor-pointer"
+                className="w-full min-h-13 rounded-full bg-[#FFC93C] hover:bg-[#F5BD26] text-[#6F2F14] font-bold text-base cursor-pointer"
               >
                 Tambah ke Keranjang ({formatRupiah(detailMenu.price * detailQty)})
               </button>
@@ -797,7 +797,7 @@ export default function CustomerOrderPage() {
                 type="button"
                 onClick={() => setIsCartOpen(false)}
                 disabled={submitting}
-                className="min-h-[44px] px-3 rounded-xl border border-[#EAD6B8] inline-flex items-center gap-1.5 text-sm font-semibold cursor-pointer"
+                className="min-h-11 px-3 rounded-xl border border-[#EAD6B8] inline-flex items-center gap-1.5 text-sm font-semibold cursor-pointer"
               >
                 <BackIcon className="w-4 h-4" />
                 <span>Menu</span>
@@ -819,7 +819,7 @@ export default function CustomerOrderPage() {
                 <button
                   type="button"
                   onClick={() => setIsCartOpen(false)}
-                  className="min-h-[44px] px-5 rounded-full bg-[#FFC93C] text-[#6F2F14] font-bold text-sm cursor-pointer"
+                  className="min-h-11 px-5 rounded-full bg-[#FFC93C] text-[#6F2F14] font-bold text-sm cursor-pointer"
                 >
                   Pilih Menu Sekarang
                 </button>
@@ -851,7 +851,7 @@ export default function CustomerOrderPage() {
                           >
                             -
                           </button>
-                          <span className="min-w-[24px] text-center font-bold text-sm">
+                          <span className="min-w-6 text-center font-bold text-sm">
                             {item.quantity}
                           </span>
                           <button
@@ -879,7 +879,7 @@ export default function CustomerOrderPage() {
                           value={item.custom_note || ''}
                           onChange={(e) => updateCartNote(item.cart_key, e.target.value)}
                           placeholder="Tambahkan catatan (misal: es dipisah)"
-                          className="w-full min-h-[44px] rounded-xl border border-[#D8BFA0] px-3 text-sm text-[#6F2F14] placeholder:text-[#7A4B35]"
+                          className="w-full min-h-11 rounded-xl border border-[#D8BFA0] px-3 text-sm text-[#6F2F14] placeholder:text-[#7A4B35]"
                         />
                       </div>
                     </div>
@@ -895,7 +895,7 @@ export default function CustomerOrderPage() {
                         setPaymentMethod('CASH');
                         sessionStorage.setItem(METHOD_STORAGE_KEY, 'CASH');
                       }}
-                      className={`min-h-[48px] px-3 rounded-xl border-2 text-sm font-bold cursor-pointer ${
+                      className={`min-h-12 px-3 rounded-xl border-2 text-sm font-bold cursor-pointer ${
                         paymentMethod === 'CASH'
                           ? 'border-[#6F2F14] bg-[#FDEFD3]'
                           : 'border-[#EAD6B8] bg-white text-[#7A4B35]'
@@ -909,7 +909,7 @@ export default function CustomerOrderPage() {
                         setPaymentMethod('ONLINE');
                         sessionStorage.setItem(METHOD_STORAGE_KEY, 'ONLINE');
                       }}
-                      className={`min-h-[48px] px-3 rounded-xl border-2 text-sm font-bold cursor-pointer ${
+                      className={`min-h-12 px-3 rounded-xl border-2 text-sm font-bold cursor-pointer ${
                         paymentMethod === 'ONLINE'
                           ? 'border-[#6F2F14] bg-[#FDEFD3]'
                           : 'border-[#EAD6B8] bg-white text-[#7A4B35]'
@@ -938,7 +938,7 @@ export default function CustomerOrderPage() {
                   type="button"
                   onClick={handleCheckout}
                   disabled={submitting}
-                  className="w-full min-h-[54px] rounded-full bg-[#FFC93C] hover:bg-[#F5BD26] disabled:bg-[#EFE3CE] disabled:text-[#6B5344] text-[#6F2F14] font-bold text-base cursor-pointer"
+                  className="w-full min-h-13.5 rounded-full bg-[#FFC93C] hover:bg-[#F5BD26] disabled:bg-[#EFE3CE] disabled:text-[#6B5344] text-[#6F2F14] font-bold text-base cursor-pointer"
                 >
                   {submitting
                     ? 'Memproses Pesanan...'
