@@ -46,10 +46,9 @@ Arah desain untuk UI pelanggan dan dashboard staf. Diturunkan dari alur "halaman
 5. **Pesanan** (`/order/:order_code`): status bayar dan status dapur, untuk tunai tampil nomor meja besar + "Sebutkan nomor meja X di kasir".
 - Empty/loading/error: tiap layar menyebut penyebab dan aksi berikutnya (mis. "Keranjang kosong. Pilih menu dulu").
 
-## Layar staf (`/admin`)
-- Dibangun untuk satu keputusan: pesanan mana yang perlu ditangani sekarang. Daftar pesanan per meja, pesanan tunai belum dibayar paling atas, aksi (Terima Tunai, Ubah Pesanan, Sync Bayar, status dapur) di baris itu.
-- Tab kedua: kelola menu (tambah, ubah harga/ketersediaan, ganti URL foto, hapus). Tanpa kartu statistik, grafik, atau feed aktivitas.
-- Tanpa sidebar+stat-row+chart default.
+## Layar staf (`/admin`, desktop-first)
+- Dirancang untuk layar monitor meja kasir/dapur: navigasi samping kiri ringkas (`Antrean Pesanan`, `Kelola Menu`), papan antrean 2 kolom (kiri: **Menunggu Pembayaran** dengan tunai paling atas; kanan: **Antrean Dapur & Barista** untuk pesanan lunas), serta tampilan tabel untuk riwayat dan katalog menu. Tanpa kartu statistik, grafik, atau feed aktivitas.
+- Dialog ubah pesanan dan form menu (2 kolom dengan pratinjau WebP) tampil terpusat di tengah layar.
 
 ## Aset
 - Foto menu sementara dibuat otomatis sebagai placeholder (`frontend/public/images/menu/`, dikonversi ke WebP saat build). Staf dapat menggantinya kapan saja lewat tombol "Ganti Foto" (upload file, dengan pratinjau; server mengubahnya ke WebP) atau kolom URL gambar di form menu.
