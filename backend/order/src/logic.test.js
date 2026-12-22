@@ -4,7 +4,7 @@ import test from 'node:test';
 import {
   buildOrderSnapshot,
   canConfirmCash,
-  canEditCashOrderItems,
+  canEditOrderItems,
   generateOrderCode,
   mapMidtransStatus,
   normalizeTableNumber,
@@ -100,7 +100,7 @@ test('mapMidtransStatus maps settlement to PAID and expire to FAILED + CANCELLED
   );
 });
 
-test('cash confirmation and item edit rules prevent reviving cancelled or paid orders', () => {
+test('cash confirmation and item edit rules handle PAID PENDING and block ONLINE UNPAID or PREPARING', () => {
   assert.equal(
     canConfirmCash({ payment_method: 'CASH', payment_status: 'UNPAID', order_status: 'CANCELLED' }).ok,
     false
@@ -110,12 +110,24 @@ test('cash confirmation and item edit rules prevent reviving cancelled or paid o
     true
   );
   assert.equal(
-    canEditCashOrderItems({ payment_method: 'CASH', payment_status: 'PAID', order_status: 'PENDING' }).ok,
+    canEditOrderItems({ payment_method: 'ONLINE', payment_status: 'PAID', order_status: 'PENDING' }).ok,
+    true
+  );
+  assert.equal(
+    canEditOrderItems({ payment_method: 'CASH', payment_status: 'PAID', order_status: 'PENDING' }).ok,
+    true
+  );
+  assert.equal(
+    canEditOrderItems({ payment_method: 'CASH', payment_status: 'UNPAID', order_status: 'PENDING' }).ok,
+    true
+  );
+  assert.equal(
+    canEditOrderItems({ payment_method: 'ONLINE', payment_status: 'UNPAID', order_status: 'PENDING' }).ok,
     false
   );
   assert.equal(
-    canEditCashOrderItems({ payment_method: 'CASH', payment_status: 'UNPAID', order_status: 'PENDING' }).ok,
-    true
+    canEditOrderItems({ payment_method: 'ONLINE', payment_status: 'PAID', order_status: 'PREPARING' }).ok,
+    false
   );
 });
 

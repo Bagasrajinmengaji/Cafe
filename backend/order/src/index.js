@@ -5,7 +5,7 @@ import { z } from 'zod';
 import {
   buildOrderSnapshot,
   canConfirmCash,
-  canEditCashOrderItems,
+  canEditOrderItems,
   generateOrderCode,
   mapMidtransStatus,
   normalizeTableNumber,
@@ -607,11 +607,12 @@ app.put('/api/orders/:order_code/items', requireStaff, async (req, res, next) =>
       return sendError(res, 404, 'NOT_FOUND', 'Pesanan tidak ditemukan.');
     }
     const order = rows[0];
-    const check = canEditCashOrderItems(order);
+    const check = canEditOrderItems(order);
     if (!check.ok) {
       return sendError(res, 409, 'CONFLICT', check.message);
     }
 
+    const previousTotal = Number(order.total_amount);
     const requestedItems = parsed.data.items;
     const fetchedMenus = await fetchMenusBatch(requestedItems.map((i) => i.menu_id));
     const { snapshotItems, totalAmount } = buildOrderSnapshot(requestedItems, fetchedMenus);
@@ -623,7 +624,7 @@ app.put('/api/orders/:order_code/items', requireStaff, async (req, res, next) =>
         'SELECT payment_method, payment_status, order_status FROM orders WHERE id = ? FOR UPDATE',
         [order.id]
       );
-      const recheck = canEditCashOrderItems(locked[0]);
+      const recheck = canEditOrderItems(locked[0]);
       if (!recheck.ok) {
         await conn.rollback();
         return sendError(res, 409, 'CONFLICT', recheck.message);
@@ -654,7 +655,11 @@ app.put('/api/orders/:order_code/items', requireStaff, async (req, res, next) =>
     }
 
     const updated = await getOrderByCode(pool, order.order_code);
-    return res.json({ order: updated });
+    return res.json({
+      order: updated,
+      previous_total: previousTotal,
+      price_difference: totalAmount - previousTotal,
+    });
   } catch (err) {
     if (err.status && err.code) {
       return sendError(res, err.status, err.code, err.message);

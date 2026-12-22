@@ -134,12 +134,15 @@ export function canConfirmCash(order) {
   return { ok: true };
 }
 
-export function canEditCashOrderItems(order) {
-  if (order.payment_method !== 'CASH') {
-    return { ok: false, message: 'Hanya pesanan tunai yang dapat diubah isinya.' };
+export function canEditOrderItems(order) {
+  if (order.order_status !== 'PENDING') {
+    return { ok: false, message: 'Pesanan hanya bisa diubah saat status dapur masih PENDING.' };
   }
-  if (order.payment_status !== 'UNPAID' || order.order_status !== 'PENDING') {
-    return { ok: false, message: 'Pesanan hanya bisa diubah saat belum dibayar dan masih PENDING.' };
+  if (order.payment_method === 'ONLINE' && order.payment_status === 'UNPAID') {
+    return {
+      ok: false,
+      message: 'Pesanan online yang belum dibayar tidak bisa diubah karena nominal terikat Midtrans.',
+    };
   }
   return { ok: true };
 }

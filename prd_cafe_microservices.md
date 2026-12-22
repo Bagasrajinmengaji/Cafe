@@ -47,7 +47,7 @@ Aplikasi web berbasis QR Code yang memungkinkan pelanggan kafe memesan menu, men
 ### B. Alur Admin / Kasir (`/admin`)
 0. **Satu jenis akun staf (kasir/admin):** semua staf punya hak yang sama: kelola menu, terima tunai, sync bayar, dan update status dapur. Akun dibuat lewat skrip seed, tanpa layar manajemen user.
 1. Login menggunakan JWT di `HttpOnly` cookie (`SameSite=Lax`, **tanpa** flag `Secure` karena akses HTTP). Tersedia logout yang menghapus cookie. `JWT_SECRET` dipakai bersama oleh kedua service agar `menu-service` bisa memverifikasi JWT admin secara stateless.
-2. **Manajemen Pesanan:** Melihat daftar pesanan masuk, nomor meja, catatan kustom, status pembayaran, tombol "Sync Bayar" (online), tombol "Terima Tunai" (tunai), tombol "Ubah Pesanan" (hanya tunai belum dibayar, saat customer ingin menambah/mengganti item sebelum membayar di kasir), dan tombol update status dapur. Daftar di-*polling* tiap 10 detik agar pesanan baru muncul otomatis; filter cepat berdasarkan nomor meja.
+2. **Manajemen Pesanan:** Melihat daftar pesanan masuk, nomor meja, catatan kustom, status pembayaran, tombol "Sync Bayar" (online), tombol "Terima Tunai" (tunai), tombol "Ubah Pesanan" (untuk pesanan tunai maupun pesanan lunas yang masih `PENDING` di dapur; jika ada selisih nominal, diselesaikan langsung di kasir lewat tunai atau QRIS statis kasir), dan tombol update status dapur. Daftar di-*polling* tiap 10 detik agar pesanan baru muncul otomatis; filter cepat berdasarkan nomor meja.
 3. **Manajemen Menu:** CRUD menu (nama, kategori, harga, URL gambar, toggle `is_available`). Foto menu diganti staf lewat **upload file** dari perangkat (JPG/PNG/WebP, maks 2 MB) atau dengan menempelkan URL gambar; server otomatis mengubah upload menjadi **WebP**. Foto bawaan hanyalah placeholder di `/images/menu/*.webp` yang disajikan Nginx. Kasir dapat langsung mengubah menu, mis. menandai habis atau mengoreksi harga.
 
 ---
@@ -123,7 +123,7 @@ Aplikasi web berbasis QR Code yang memungkinkan pelanggan kafe memesan menu, men
 - `GET /api/orders` — Daftar semua pesanan (JWT staf).
 - `PATCH /api/orders/:order_code/status` — Update `order_status` (JWT staf).
 - `POST /api/orders/:order_code/confirm-cash` — Tandai tunai diterima: `payment_status = PAID` (JWT staf, hanya untuk `payment_method = CASH`).
-- `PUT /api/orders/:order_code/items` — Staf mengganti seluruh isi pesanan (tambah/ubah/hapus item) dengan body yang sama seperti `items` di `POST /api/orders`. Hanya boleh jika `payment_method = CASH`, `payment_status = UNPAID`, dan `order_status = PENDING`; selain itu HTTP `409`. Harga divalidasi ulang ke `menu-service`, `total_amount` dihitung ulang, `order_items` diganti dalam satu transaksi DB.
+- `PUT /api/orders/:order_code/items` — Staf mengganti seluruh isi pesanan (tambah/ubah/hapus item) dengan body yang sama seperti `items` di `POST /api/orders`. Diizinkan selama `order_status = PENDING` (untuk tunai maupun pesanan yang sudah `PAID`, kecuali `ONLINE + UNPAID` yang nominalnya masih terikat Midtrans); selain itu HTTP `409`. Harga divalidasi ulang ke `menu-service`, `total_amount` dihitung ulang, `order_items` diganti dalam satu transaksi DB, dan respons menyertakan `previous_total` serta `price_difference` untuk penyesuaian bayar di kasir (tunai/QRIS statis kasir).
 
 `POST /api/orders` menerima `{ table_number, payment_method, items: [{ menu_id, quantity (1-20), custom_note (maks 200) }] }`. Respons sukses: `{ order_code, total_amount, snap_token | null }`. Error memakai format `{ error: { code, message } }` dengan kode 400 (validasi), 409 (item tidak tersedia), 503 (menu-service mati). Pesanan ditolak (HTTP `409`) bila ada item `is_available = false` atau sudah soft-deleted.
 
@@ -131,7 +131,7 @@ Aplikasi web berbasis QR Code yang memungkinkan pelanggan kafe memesan menu, men
 - `payment_status`: `UNPAID` → `PAID` (Midtrans sukses atau kasir konfirmasi tunai) atau `FAILED` (Midtrans `expire`/`cancel`/`deny`).
 - Mapping Midtrans: `settlement`/`capture` → `PAID`; `pending` → tetap `UNPAID`; `expire`/`cancel`/`deny` → `FAILED`.
 - `order_status`: `PENDING` → `PREPARING` → `COMPLETED`. Masuk `PREPARING` hanya jika `payment_status = PAID`. `CANCELLED` hanya dari `PENDING`.
-- Total dan harga hanya berubah lewat `PUT /api/orders/:order_code/items` pada pesanan tunai `UNPAID`. Pesanan online atau yang sudah `PAID` tidak bisa diedit; tambahan item dari customer dibuat sebagai **pesanan baru** di meja yang sama (online dibatalkan lalu dipesan ulang selama masih `UNPAID`).
+- Total dan harga hanya berubah lewat `PUT /api/orders/:order_code/items` selama `order_status = PENDING` (kecuali `ONLINE + UNPAID` yang nominalnya terikat Midtrans). Jika pesanan sudah `PAID`, selisih kurang/lebih bayar diselesaikan langsung oleh kasir (tunai atau QRIS statis kasir). Pesanan yang sudah `PREPARING` atau `COMPLETED` tidak bisa diedit; tambahan item dibuat sebagai pesanan baru di meja yang sama.
 - **Kedaluwarsa:** pesanan `UNPAID` otomatis `CANCELLED` (job interval di `order-service`): 30 menit untuk online, 60 menit untuk tunai. Pesanan `CANCELLED` tidak bisa dihidupkan lagi: `sync-payment`/`confirm-cash` menolaknya (HTTP `409`), dan transaksi Snap sudah kedaluwarsa di Midtrans pada menit ke-30.
 
 ## 5c. Struktur Repo & Inisialisasi

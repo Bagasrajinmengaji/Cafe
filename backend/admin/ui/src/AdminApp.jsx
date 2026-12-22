@@ -241,7 +241,7 @@ export default function AdminApp() {
     setSavingOrderItems(true);
     setEditOrderError('');
     try {
-      await apiFetch(`/api/orders/${encodeURIComponent(editingOrder.order_code)}/items`, {
+      const result = await apiFetch(`/api/orders/${encodeURIComponent(editingOrder.order_code)}/items`, {
         method: 'PUT',
         body: JSON.stringify({
           items: draftOrderItems.map((it) => ({
@@ -251,8 +251,17 @@ export default function AdminApp() {
           })),
         }),
       });
+      const diff = Number(result.price_difference || 0);
+      let banner = `Isi pesanan ${editingOrder.order_code} berhasil diperbarui.`;
+      if (editingOrder.payment_status === 'PAID') {
+        if (diff > 0) {
+          banner = `Pesanan ${editingOrder.order_code} diperbarui. Tambahan bayar ${formatRupiah(diff)} diselesaikan di kasir (tunai / QRIS kasir).`;
+        } else if (diff < 0) {
+          banner = `Pesanan ${editingOrder.order_code} diperbarui. Kembalikan selisih ${formatRupiah(Math.abs(diff))} ke pelanggan di kasir.`;
+        }
+      }
       setEditingOrder(null);
-      setActionBanner(`Isi pesanan ${editingOrder.order_code} berhasil diperbarui.`);
+      setActionBanner(banner);
       await loadOrders(true);
     } catch (err) {
       setEditOrderError(err.message || 'Gagal menyimpan perubahan pesanan.');
@@ -508,24 +517,34 @@ export default function AdminApp() {
         )}
 
         {order.payment_status === 'PAID' && order.order_status === 'PENDING' && (
-          <button
-            type="button"
-            disabled={isBusy}
-            onClick={() =>
-              runOrderAction(
-                order.order_code,
-                () =>
-                  apiFetch(`/api/orders/${encodeURIComponent(order.order_code)}/status`, {
-                    method: 'PATCH',
-                    body: JSON.stringify({ order_status: 'PREPARING' }),
-                  }),
-                `Pesanan ${order.order_code} mulai diproses dapur.`
-              )
-            }
-            className="min-h-11 px-4 rounded-full bg-[#FFC93C] hover:bg-[#F5BD26] text-[#6F2F14] font-bold text-sm cursor-pointer"
-          >
-            Mulai Masak
-          </button>
+          <>
+            <button
+              type="button"
+              disabled={isBusy}
+              onClick={() =>
+                runOrderAction(
+                  order.order_code,
+                  () =>
+                    apiFetch(`/api/orders/${encodeURIComponent(order.order_code)}/status`, {
+                      method: 'PATCH',
+                      body: JSON.stringify({ order_status: 'PREPARING' }),
+                    }),
+                  `Pesanan ${order.order_code} mulai diproses dapur.`
+                )
+              }
+              className="min-h-11 px-4 rounded-full bg-[#FFC93C] hover:bg-[#F5BD26] text-[#6F2F14] font-bold text-sm cursor-pointer"
+            >
+              Mulai Masak
+            </button>
+            <button
+              type="button"
+              disabled={isBusy}
+              onClick={() => openEditOrderModal(order)}
+              className="min-h-11 px-3.5 rounded-xl border border-[#6F2F14] text-[#6F2F14] font-bold text-xs cursor-pointer"
+            >
+              Ubah Pesanan
+            </button>
+          </>
         )}
 
         {order.order_status === 'PREPARING' && (
@@ -1222,7 +1241,9 @@ export default function AdminApp() {
                 <h2 id="edit-order-title" className="text-xl font-extrabold">
                   Ubah Pesanan Meja {editingOrder.table_number}
                 </h2>
-                <p className="text-xs text-[#7A4B35]">{editingOrder.order_code} (Tunai • UNPAID)</p>
+                <p className="text-xs text-[#7A4B35]">
+                  {editingOrder.order_code} ({editingOrder.payment_method === 'CASH' ? 'Tunai' : 'Online'} • {editingOrder.payment_status})
+                </p>
               </div>
               <button
                 type="button"
@@ -1319,14 +1340,42 @@ export default function AdminApp() {
                 </div>
               </div>
 
-              <div className="flex items-center justify-between font-bold text-base">
-                <span>Perkiraan Total Baru</span>
-                <span>
-                  {formatRupiah(
-                    draftOrderItems.reduce((sum, it) => sum + it.price * it.quantity, 0)
-                  )}
-                </span>
-              </div>
+              {(() => {
+                const newTotal = draftOrderItems.reduce((sum, it) => sum + it.price * it.quantity, 0);
+                const diff = newTotal - Number(editingOrder.total_amount);
+                return (
+                  <div className="rounded-xl bg-[#FDEFD3] border border-[#EAD6B8] p-3.5 space-y-1.5 text-sm">
+                    {editingOrder.payment_status === 'PAID' && (
+                      <div className="flex items-center justify-between text-[#7A4B35]">
+                        <span>Sudah dibayar sebelumnya</span>
+                        <span className="font-semibold">{formatRupiah(editingOrder.total_amount)}</span>
+                      </div>
+                    )}
+                    <div className="flex items-center justify-between font-extrabold text-base">
+                      <span>Perkiraan Total Baru</span>
+                      <span>{formatRupiah(newTotal)}</span>
+                    </div>
+                    {editingOrder.payment_status === 'PAID' && (
+                      <div className="pt-1.5 border-t border-[#D8BFA0] flex items-center justify-between font-bold">
+                        <span>
+                          {diff > 0
+                            ? 'Kurang bayar (Tunai / QRIS kasir)'
+                            : diff < 0
+                              ? 'Kembalikan selisih ke pelanggan'
+                              : 'Selisih pembayaran'}
+                        </span>
+                        <span className={diff > 0 ? 'text-[#991B1B]' : 'text-[#14532D]'}>
+                          {diff > 0
+                            ? `+${formatRupiah(diff)}`
+                            : diff < 0
+                              ? formatRupiah(Math.abs(diff))
+                              : 'Rp 0'}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
 
               {editOrderError && (
                 <p
