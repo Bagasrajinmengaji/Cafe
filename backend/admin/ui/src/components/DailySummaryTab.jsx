@@ -1,12 +1,17 @@
 import { useCallback, useEffect, useState } from 'react';
 import { apiFetch, formatRupiah, formatTime } from '../lib/api.js';
-import { downloadSummaryCsv, getTodayJakarta } from '../lib/cashierTools.js';
+import {
+  downloadSummaryCsv,
+  downloadSummaryExcel,
+  getTodayJakarta,
+} from '../lib/cashierTools.js';
 
 export default function DailySummaryTab({ onUnauthorized }) {
   const [selectedDate, setSelectedDate] = useState(getTodayJakarta);
   const [summaryData, setSummaryData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [exportingExcel, setExportingExcel] = useState(false);
 
   const loadSummary = useCallback(
     async (dateStr) => {
@@ -34,6 +39,18 @@ export default function DailySummaryTab({ onUnauthorized }) {
 
   const summary = summaryData?.summary;
   const orders = summaryData?.orders || [];
+
+  async function handleExportExcel() {
+    if (!summary || orders.length === 0 || exportingExcel) return;
+    setExportingExcel(true);
+    try {
+      await downloadSummaryExcel(selectedDate, summary, orders);
+    } catch {
+      setError('Gagal membuat file Excel. Coba lagi atau gunakan unduh CSV.');
+    } finally {
+      setExportingExcel(false);
+    }
+  }
 
   return (
     <section className="space-y-5">
@@ -65,11 +82,19 @@ export default function DailySummaryTab({ onUnauthorized }) {
           </button>
           <button
             type="button"
-            disabled={!summary || orders.length === 0}
-            onClick={() => downloadSummaryCsv(selectedDate, summary, orders)}
+            disabled={!summary || orders.length === 0 || exportingExcel}
+            onClick={handleExportExcel}
             className="min-h-11 px-5 rounded-full bg-[#FFC93C] hover:bg-[#F5BD26] disabled:bg-[#EFE3CE] disabled:text-[#6B5344] text-[#6F2F14] font-bold text-sm cursor-pointer"
           >
-            Unduh CSV
+            {exportingExcel ? 'Menyiapkan Excel...' : 'Unduh Excel (.xlsx)'}
+          </button>
+          <button
+            type="button"
+            disabled={!summary || orders.length === 0}
+            onClick={() => downloadSummaryCsv(selectedDate, summary, orders)}
+            className="min-h-11 px-4 rounded-xl border border-[#6F2F14] disabled:border-[#D8BFA0] disabled:text-[#7A4B35] text-[#6F2F14] font-bold text-xs sm:text-sm cursor-pointer"
+          >
+            CSV
           </button>
         </div>
       </div>
