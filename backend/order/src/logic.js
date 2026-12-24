@@ -160,3 +160,44 @@ export function verifyMidtransSignature({ orderId, statusCode, grossAmount, serv
   if (a.length !== b.length) return false;
   return crypto.timingSafeEqual(a, b);
 }
+
+export function summarizeDailyOrders(rows) {
+  let paidCount = 0;
+  let cashCount = 0;
+  let cashTotal = 0;
+  let onlineCount = 0;
+  let onlineTotal = 0;
+  let unpaidCount = 0;
+  let cancelledCount = 0;
+
+  for (const row of rows) {
+    if (row.order_status === 'CANCELLED') {
+      cancelledCount += 1;
+      continue;
+    }
+    if (row.payment_status !== 'PAID') {
+      unpaidCount += 1;
+      continue;
+    }
+    const amount = Number(row.total_amount || 0);
+    paidCount += 1;
+    if (row.payment_method === 'CASH') {
+      cashCount += 1;
+      cashTotal += amount;
+    } else {
+      onlineCount += 1;
+      onlineTotal += amount;
+    }
+  }
+
+  return {
+    paid_count: paidCount,
+    cash_count: cashCount,
+    cash_total: cashTotal,
+    online_count: onlineCount,
+    online_total: onlineTotal,
+    grand_total: cashTotal + onlineTotal,
+    unpaid_count: unpaidCount,
+    cancelled_count: cancelledCount,
+  };
+}

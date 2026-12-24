@@ -1,6 +1,9 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import DailySummaryTab from './components/DailySummaryTab.jsx';
 import { CloseIcon } from './components/Icons.jsx';
+import QrTablesTab from './components/QrTablesTab.jsx';
 import { TABLE_LIST, apiFetch, formatRupiah, formatTime } from './lib/api.js';
+import { playNewOrderChime } from './lib/cashierTools.js';
 
 function orderPriority(order) {
   if (
@@ -36,6 +39,18 @@ export default function AdminApp() {
   const [loginBusy, setLoginBusy] = useState(false);
 
   const [activeTab, setActiveTab] = useState('orders');
+
+  // Sound notification & print state
+  const [soundEnabled, setSoundEnabled] = useState(() => {
+    try {
+      return localStorage.getItem('cafenan23_sound') !== 'off';
+    } catch {
+      return true;
+    }
+  });
+  const knownOrderCodesRef = useRef(new Set());
+  const hasInitialOrdersRef = useRef(false);
+  const [printPayload, setPrintPayload] = useState(null);
 
   // Orders state
   const [orders, setOrders] = useState([]);
@@ -90,7 +105,27 @@ export default function AdminApp() {
       try {
         const qs = tableFilter ? `?table=${encodeURIComponent(tableFilter)}` : '';
         const data = await apiFetch(`/api/orders${qs}`);
-        setOrders(Array.isArray(data.orders) ? data.orders : []);
+        const incoming = Array.isArray(data.orders) ? data.orders : [];
+
+        if (!hasInitialOrdersRef.current) {
+          knownOrderCodesRef.current = new Set(incoming.map((o) => o.order_code));
+          hasInitialOrdersRef.current = true;
+        } else {
+          let hasNewPending = false;
+          for (const o of incoming) {
+            if (!knownOrderCodesRef.current.has(o.order_code)) {
+              knownOrderCodesRef.current.add(o.order_code);
+              if (o.order_status === 'PENDING') {
+                hasNewPending = true;
+              }
+            }
+          }
+          if (hasNewPending && soundEnabled) {
+            playNewOrderChime();
+          }
+        }
+
+        setOrders(incoming);
         setOrdersError('');
       } catch (err) {
         if (err.status === 401) {
@@ -102,7 +137,7 @@ export default function AdminApp() {
         if (!silent) setOrdersLoading(false);
       }
     },
-    [tableFilter]
+    [tableFilter, soundEnabled]
   );
 
   const loadMenus = useCallback(async () => {
@@ -148,6 +183,40 @@ export default function AdminApp() {
       if (filePreview) URL.revokeObjectURL(filePreview);
     };
   }, [filePreview]);
+
+  useEffect(() => {
+    if (!printPayload) return undefined;
+    const handleAfterPrint = () => setPrintPayload(null);
+    window.addEventListener('afterprint', handleAfterPrint);
+    const frame = requestAnimationFrame(() => {
+      window.print();
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('afterprint', handleAfterPrint);
+    };
+  }, [printPayload]);
+
+  function toggleSound() {
+    setSoundEnabled((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem('cafenan23_sound', next ? 'on' : 'off');
+      } catch {
+        // ignore storage restriction
+      }
+      if (next) playNewOrderChime();
+      return next;
+    });
+  }
+
+  function handlePrintReceipt(order) {
+    setPrintPayload({ type: 'receipt', order });
+  }
+
+  function handlePrintAllQr(qrItems) {
+    setPrintPayload({ type: 'qr', qrItems });
+  }
 
   async function handleLogin(e) {
     e.preventDefault();
@@ -607,6 +676,16 @@ export default function AdminApp() {
               Batalkan
             </button>
           ))}
+
+        {order.order_status !== 'CANCELLED' && (
+          <button
+            type="button"
+            onClick={() => handlePrintReceipt(order)}
+            className="min-h-11 px-3 rounded-xl border border-[#D8BFA0] bg-[#FFF8EB] text-[#6F2F14] font-semibold text-xs cursor-pointer"
+          >
+            Cetak Struk
+          </button>
+        )}
       </div>
     );
   }
@@ -766,7 +845,8 @@ export default function AdminApp() {
   }
 
   return (
-    <div className="min-h-screen bg-[#FDEFD3] text-[#6F2F14] flex flex-col lg:flex-row">
+    <>
+      <div className="no-print min-h-screen bg-[#FDEFD3] text-[#6F2F14] flex flex-col lg:flex-row">
       {/* Desktop Left Navigation Rail (purposeful: keeps cashier/kitchen board full-height) */}
       <aside className="lg:w-64 lg:min-h-screen bg-white border-b lg:border-b-0 lg:border-r border-[#EAD6B8] p-4 lg:p-5 flex flex-col justify-between gap-4 shrink-0">
         <div className="space-y-5">
@@ -811,6 +891,30 @@ export default function AdminApp() {
             >
               <span>Kelola Menu</span>
               <span className="text-xs opacity-85">{menus.length}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab('summary')}
+              className={`min-h-11 px-4 rounded-xl text-left text-sm font-bold flex items-center justify-between gap-2 cursor-pointer ${
+                activeTab === 'summary'
+                  ? 'bg-[#6F2F14] text-[#FDEFD3]'
+                  : 'bg-[#FDEFD3] text-[#6F2F14] hover:bg-[#F5E0B8]'
+              }`}
+            >
+              <span>Rekap Harian</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab('qr')}
+              className={`min-h-11 px-4 rounded-xl text-left text-sm font-bold flex items-center justify-between gap-2 cursor-pointer ${
+                activeTab === 'qr'
+                  ? 'bg-[#6F2F14] text-[#FDEFD3]'
+                  : 'bg-[#FDEFD3] text-[#6F2F14] hover:bg-[#F5E0B8]'
+              }`}
+            >
+              <span>QR Meja</span>
             </button>
           </nav>
         </div>
@@ -885,6 +989,19 @@ export default function AdminApp() {
                     </button>
                   ))}
                 </div>
+
+                <button
+                  type="button"
+                  onClick={toggleSound}
+                  aria-pressed={soundEnabled}
+                  className={`min-h-11 px-3.5 rounded-xl border text-xs sm:text-sm font-bold cursor-pointer ${
+                    soundEnabled
+                      ? 'bg-[#FDEFD3] border-[#6F2F14] text-[#6F2F14]'
+                      : 'bg-white border-[#D8BFA0] text-[#7A4B35]'
+                  }`}
+                >
+                  {soundEnabled ? 'Suara: Aktif' : 'Suara: Bisu'}
+                </button>
 
                 <button
                   type="button"
@@ -1055,6 +1172,10 @@ export default function AdminApp() {
               </div>
             )}
           </>
+        ) : activeTab === 'summary' ? (
+          <DailySummaryTab onUnauthorized={() => setStaffUser(null)} />
+        ) : activeTab === 'qr' ? (
+          <QrTablesTab onPrintAllQr={handlePrintAllQr} />
         ) : (
           /* Tab 2: Desktop Menu Management Table */
           <section className="space-y-4">
@@ -1590,5 +1711,83 @@ export default function AdminApp() {
         </div>
       )}
     </div>
+
+      {/* Print-Only Area: Thermal 58mm/80mm Receipt or A4 QR Table Sheet */}
+      {printPayload && (
+        <div className="print-only">
+          {printPayload.type === 'receipt' && (
+            <div className="thermal-receipt">
+              <div style={{ textAlign: 'center', marginBottom: '6px' }}>
+                <div style={{ fontWeight: 'bold', fontSize: '14px' }}>CAFENAN 23</div>
+                <div>Struk Pesanan / Tiket Dapur</div>
+              </div>
+              <div style={{ borderTop: '1px dashed #000', paddingTop: '4px', marginBottom: '6px' }}>
+                <div>Meja   : Meja {printPayload.order.table_number}</div>
+                <div>Kode   : {printPayload.order.order_code}</div>
+                <div>Waktu  : {formatTime(printPayload.order.created_at)}</div>
+                <div>
+                  Bayar  : {printPayload.order.payment_method} ({printPayload.order.payment_status})
+                </div>
+              </div>
+              <div style={{ borderTop: '1px dashed #000', borderBottom: '1px dashed #000', padding: '6px 0' }}>
+                {printPayload.order.items.map((it) => (
+                  <div key={it.id} style={{ marginBottom: '4px' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', gap: '6px' }}>
+                      <span>
+                        {it.quantity}x {it.menu_name_snapshot}
+                      </span>
+                      <span>{formatRupiah(it.price_at_order * it.quantity)}</span>
+                    </div>
+                    {it.custom_note && (
+                      <div style={{ fontWeight: 'bold', paddingLeft: '8px' }}>
+                        Catatan: {it.custom_note}
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  fontWeight: 'bold',
+                  fontSize: '13px',
+                  marginTop: '6px',
+                }}
+              >
+                <span>TOTAL</span>
+                <span>{formatRupiah(printPayload.order.total_amount)}</span>
+              </div>
+              <div style={{ textAlign: 'center', marginTop: '10px', fontSize: '10px' }}>
+                Terima kasih telah memesan di Cafenan 23
+              </div>
+            </div>
+          )}
+
+          {printPayload.type === 'qr' && (
+            <div className="qr-print-grid">
+              {printPayload.qrItems.map((item) => (
+                <div key={item.table} className="qr-print-card">
+                  <div style={{ fontWeight: 'bold', fontSize: '14px', marginBottom: '2px' }}>
+                    CAFENAN 23
+                  </div>
+                  <div style={{ fontWeight: 'bold', fontSize: '18px', marginBottom: '6px' }}>
+                    MEJA {item.table}
+                  </div>
+                  <img
+                    src={item.dataUrl}
+                    alt={`QR Meja ${item.table}`}
+                    style={{ width: '42mm', height: '42mm', margin: '0 auto', display: 'block' }}
+                  />
+                  <div style={{ fontSize: '10px', marginTop: '6px' }}>
+                    Scan QR untuk pesan dari meja
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+    </>
   );
 }

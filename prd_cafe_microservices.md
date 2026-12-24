@@ -47,8 +47,10 @@ Aplikasi web berbasis QR Code yang memungkinkan pelanggan kafe memesan menu, men
 ### B. Alur Admin / Kasir (`/admin`)
 0. **Satu jenis akun staf (kasir/admin):** semua staf punya hak yang sama: kelola menu, terima tunai, sync bayar, dan update status dapur. Akun dibuat lewat skrip seed, tanpa layar manajemen user.
 1. Login menggunakan JWT di `HttpOnly` cookie (`SameSite=Lax`, **tanpa** flag `Secure` karena akses HTTP). Tersedia logout yang menghapus cookie. `JWT_SECRET` dipakai bersama oleh kedua service agar `menu-service` bisa memverifikasi JWT admin secara stateless.
-2. **Manajemen Pesanan:** Melihat daftar pesanan masuk, nomor meja, catatan kustom, status pembayaran, tombol "Sync Bayar" (online), tombol "Terima Tunai" (tunai), tombol "Ubah Pesanan" (untuk pesanan tunai maupun pesanan lunas yang masih `PENDING` di dapur; jika ada selisih nominal, diselesaikan langsung di kasir lewat tunai atau QRIS statis kasir), dan tombol update status dapur. Daftar di-*polling* tiap 10 detik agar pesanan baru muncul otomatis; filter cepat berdasarkan nomor meja.
+2. **Manajemen Pesanan:** Melihat daftar pesanan masuk, nomor meja, catatan kustom, status pembayaran, tombol "Sync Bayar" (online), tombol "Terima Tunai" (tunai), tombol "Ubah Pesanan" (untuk pesanan tunai maupun pesanan lunas yang masih `PENDING` di dapur; jika ada selisih nominal, diselesaikan langsung di kasir lewat tunai atau QRIS statis kasir), tombol "Cetak Struk" (format thermal 58mm/80mm via `window.print()`), tombol update status dapur, serta notifikasi suara (Web Audio API, dapat dibisukan) saat pesanan baru masuk pada *polling* 10 detik.
 3. **Manajemen Menu:** CRUD menu (nama, kategori, harga, URL gambar, toggle `is_available`). Foto menu diganti staf lewat **upload file** dari perangkat (JPG/PNG/WebP, maks 2 MB) atau dengan menempelkan URL gambar; server otomatis mengubah upload menjadi **WebP**. Foto bawaan hanyalah placeholder di `/images/menu/*.webp` yang disajikan Nginx. Kasir dapat langsung mengubah menu, mis. menandai habis atau mengoreksi harga.
+4. **Rekap Penjualan Harian:** Ringkasan transaksi lunas per tanggal (total Tunai di laci, total Online, total penjualan lunas) beserta tombol unduh CSV.
+5. **Generator & Cetak QR Meja:** Membuat QR Code `Meja 01` s.d. `Meja 20` otomatis mengikuti alamat server/VPS aktif, lengkap dengan unduh PNG per meja dan cetak massal A4.
 
 ---
 
@@ -120,6 +122,7 @@ Aplikasi web berbasis QR Code yang memungkinkan pelanggan kafe memesan menu, men
 - `GET /api/orders/:order_code` — Ambil detail & status pesanan (publik).
 - `POST /api/orders/:order_code/sync-payment` — Verifikasi status bayar langsung ke Midtrans Core API.
 - `POST /api/orders/midtrans-webhook` — Endpoint webhook (verifikasi SHA-512 signature). **Opsional/fase akhir**: Midtrans umumnya butuh HTTPS publik, jadi jalur utama tetap `sync-payment`.
+- `GET /api/orders/summary?date=YYYY-MM-DD` — Rekap penjualan harian (total tunai, online, jumlah & daftar pesanan `PAID`) (JWT staf).
 - `GET /api/orders` — Daftar semua pesanan (JWT staf).
 - `PATCH /api/orders/:order_code/status` — Update `order_status` (JWT staf).
 - `POST /api/orders/:order_code/confirm-cash` — Tandai tunai diterima: `payment_status = PAID` (JWT staf, hanya untuk `payment_method = CASH`).

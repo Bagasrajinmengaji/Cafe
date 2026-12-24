@@ -8,6 +8,7 @@ import {
   generateOrderCode,
   mapMidtransStatus,
   normalizeTableNumber,
+  summarizeDailyOrders,
   validateStatusTransition,
   verifyMidtransSignature,
 } from './logic.js';
@@ -149,4 +150,23 @@ test('verifyMidtransSignature checks SHA-512 signature safely', () => {
     verifyMidtransSignature({ orderId, statusCode, grossAmount, serverKey, signatureKey: 'deadbeef' }),
     false
   );
+});
+
+test('summarizeDailyOrders separates PAID cash and online totals and excludes unpaid/cancelled', () => {
+  const result = summarizeDailyOrders([
+    { payment_method: 'CASH', payment_status: 'PAID', order_status: 'COMPLETED', total_amount: 44000 },
+    { payment_method: 'ONLINE', payment_status: 'PAID', order_status: 'PREPARING', total_amount: 60000 },
+    { payment_method: 'CASH', payment_status: 'UNPAID', order_status: 'PENDING', total_amount: 20000 },
+    { payment_method: 'ONLINE', payment_status: 'FAILED', order_status: 'CANCELLED', total_amount: 18000 },
+  ]);
+  assert.deepEqual(result, {
+    paid_count: 2,
+    cash_count: 1,
+    cash_total: 44000,
+    online_count: 1,
+    online_total: 60000,
+    grand_total: 104000,
+    unpaid_count: 1,
+    cancelled_count: 1,
+  });
 });

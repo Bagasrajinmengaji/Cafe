@@ -9,6 +9,7 @@ import {
   generateOrderCode,
   mapMidtransStatus,
   normalizeTableNumber,
+  summarizeDailyOrders,
   validateStatusTransition,
   verifyMidtransSignature,
 } from './logic.js';
@@ -310,6 +311,54 @@ app.post('/api/orders/midtrans-webhook', async (req, res, next) => {
     );
 
     return res.json({ ok: true });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+app.get('/api/orders/summary', requireStaff, async (req, res, next) => {
+  try {
+    await expireStaleOrders();
+    const todayJakarta = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Jakarta',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).format(new Date());
+
+    const dateParam = req.query.date ? String(req.query.date).trim() : todayJakarta;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dateParam)) {
+      return sendError(res, 400, 'VALIDATION_ERROR', 'Format tanggal harus YYYY-MM-DD.');
+    }
+
+    const [rows] = await pool.execute(
+      `SELECT id, order_code, table_number, total_amount, payment_method, payment_status,
+              payment_type, order_status, created_at, paid_at
+       FROM orders
+       WHERE DATE(created_at) = ?
+       ORDER BY created_at DESC`,
+      [dateParam]
+    );
+
+    const summary = summarizeDailyOrders(rows);
+    const paidOrders = rows
+      .filter((r) => r.payment_status === 'PAID' && r.order_status !== 'CANCELLED')
+      .map((r) => ({
+        order_code: r.order_code,
+        table_number: r.table_number,
+        payment_method: r.payment_method,
+        payment_type: r.payment_type || (r.payment_method === 'CASH' ? 'cash' : 'online'),
+        order_status: r.order_status,
+        total_amount: Number(r.total_amount),
+        created_at: r.created_at,
+        paid_at: r.paid_at,
+      }));
+
+    return res.json({
+      date: dateParam,
+      summary,
+      orders: paidOrders,
+    });
   } catch (err) {
     return next(err);
   }
